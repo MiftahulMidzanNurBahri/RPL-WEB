@@ -17,6 +17,7 @@ const authLimiter = rateLimit({
   limit: 10,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: {
     error: { code: "RATE_LIMITED", message: "Terlalu banyak percobaan. Coba kembali beberapa menit lagi.", fields: {} }
   }

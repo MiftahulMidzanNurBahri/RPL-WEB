@@ -18,6 +18,7 @@ const inquiryLimiter = rateLimit({
   limit: 10,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: {
     error: { code: "RATE_LIMITED", message: "Batas pengiriman pesan tercapai. Coba lagi nanti.", fields: {} }
   }
@@ -245,11 +246,12 @@ domainRouter.patch("/inquiries/:id", requireAuth, async (request, response) => {
         recipient: { select: participantSelect }
       }
     });
+    const statusLabel = input.status === "replied" ? "dibalas" : input.status === "resolved" ? "selesai" : "menunggu";
     await transaction.activityLog.create({
       data: {
         userId,
         itemId: inquiry.itemId,
-        action: `Memperbarui status pesan menjadi ${input.status}`
+        action: `Memperbarui status pesan menjadi ${statusLabel}`
       }
     });
     return result;
