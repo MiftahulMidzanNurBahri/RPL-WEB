@@ -31,6 +31,8 @@ export function ItemsPage() {
   }, [search]);
 
   useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
     const params = new URLSearchParams();
     if (debouncedSearch) params.set("q", debouncedSearch);
     if (status !== "all") params.set("reportType", status);
@@ -39,14 +41,27 @@ export function ItemsPage() {
     params.set("sort", sort);
     params.set("page", String(page));
     params.set("pageSize", String(pageSize));
-    setSearchParams(debouncedSearch ? { q: debouncedSearch } : {}, { replace: true });
+    if ((searchParams.get("q") ?? "") !== debouncedSearch) {
+      setSearchParams(debouncedSearch ? { q: debouncedSearch } : {}, { replace: true });
+    }
     setLoading(true);
     setError("");
-    apiRequest<ApiList<ApiItem>>(`/api/items?${params}`)
-      .then(setResult)
-      .catch(() => setError("Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi."))
-      .finally(() => setLoading(false));
-  }, [debouncedSearch, status, category, location, sort, page, refreshKey, setSearchParams]);
+    apiRequest<ApiList<ApiItem>>(`/api/items?${params}`, { signal: controller.signal })
+      .then((nextResult) => {
+        if (active) setResult(nextResult);
+      })
+      .catch((requestError: unknown) => {
+        if (!active || (requestError as { code?: string })?.code === "REQUEST_ABORTED") return;
+        setError("Katalog belum dapat dimuat. Periksa koneksi lalu coba lagi.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [debouncedSearch, status, category, location, sort, page, refreshKey, searchParams, setSearchParams]);
 
   const resetFilters = () => {
     setSearch("");
