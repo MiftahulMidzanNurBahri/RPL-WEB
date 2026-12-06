@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { SESSION_COOKIE, hashSessionToken } from "../lib/sessions.js";
+import { SESSION_COOKIE, clearSessionCookies, hashSessionToken } from "../lib/sessions.js";
 import { prisma } from "../lib/prisma.js";
 import { ApiError } from "../lib/errors.js";
 
@@ -31,7 +31,7 @@ export async function requireAuth(request: Request, _response: Response, next: N
   }
 }
 
-export async function optionalAuth(request: Request, _response: Response, next: NextFunction): Promise<void> {
+export async function optionalAuth(request: Request, response: Response, next: NextFunction): Promise<void> {
   if (!request.cookies?.[SESSION_COOKIE]) {
     next();
     return;
@@ -41,6 +41,12 @@ export async function optionalAuth(request: Request, _response: Response, next: 
     await loadAuth(request);
     next();
   } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      response.setHeader("Cache-Control", "no-store");
+      clearSessionCookies(response);
+      next();
+      return;
+    }
     next(error);
   }
 }
