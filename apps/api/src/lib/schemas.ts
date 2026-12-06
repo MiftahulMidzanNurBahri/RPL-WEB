@@ -78,9 +78,9 @@ export function parseIncidentDate(value: string): Date {
       incidentDate: ["Gunakan tanggal yang valid dengan format YYYY-MM-DD."]
     });
   }
-  const tomorrow = new Date();
-  tomorrow.setUTCHours(0, 0, 0, 0);
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  // Bandingkan batas hari terhadap zona waktu kampus WIB (UTC+7).
+  const wibNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const tomorrow = new Date(Date.UTC(wibNow.getUTCFullYear(), wibNow.getUTCMonth(), wibNow.getUTCDate() + 1));
   if (date >= tomorrow) {
     throw new ApiError(400, "INVALID_DATE", "Tanggal kejadian tidak boleh di masa depan.", {
       incidentDate: ["Pilih tanggal hari ini atau tanggal sebelumnya."]
