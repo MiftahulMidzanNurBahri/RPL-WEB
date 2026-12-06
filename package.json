@@ -29,6 +29,7 @@
     "node": ">=20.19.0"
   },
   "overrides": {
+    "cross-spawn": "^7.1.2",
     "effect": "^3.22.5"
   }
 }
