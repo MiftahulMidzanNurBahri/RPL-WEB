@@ -20,30 +20,38 @@ interface ReportFormData {
   meetUpTime: string;
 }
 
-const currentDate = new Date().toISOString().slice(0, 10);
+function todayLocalDate(): string {
+  const now = new Date();
+  const year = String(now.getFullYear());
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 const operatingHoursError = "Waktu penyerahan/pertemuan harus antara 09:00 dan 19:00 WIB. Pilih waktu pada rentang tersebut atau jadwalkan penyerahan pada hari operasional kampus.";
-const blankForm: ReportFormData = {
-  title: "",
-  category: ItemCategories[0],
-  reportType: "lost",
-  description: "",
-  additionalInfo: "",
-  location: "",
-  dropOffPoint: "",
-  incidentDate: currentDate,
-  incidentTime: "",
-  meetUpTime: ""
-};
+function createBlankForm(reportType: "lost" | "found" = "lost"): ReportFormData {
+  return {
+    title: "",
+    category: ItemCategories[0],
+    reportType,
+    description: "",
+    additionalInfo: "",
+    location: "",
+    dropOffPoint: "",
+    incidentDate: todayLocalDate(),
+    incidentTime: "",
+    meetUpTime: ""
+  };
+}
 
 export function ReportPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const [form, setForm] = useState<ReportFormData>({
-    ...blankForm,
-    reportType: searchParams.get("type") === "found" ? "found" : "lost"
-  });
+  const requestedType = searchParams.get("type") === "found" ? "found" : "lost";
+  const maxIncidentDate = todayLocalDate();
+  const [form, setForm] = useState<ReportFormData>(() => createBlankForm(requestedType));
   const [file, setFile] = useState<File | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [existingImage, setExistingImage] = useState<string | null>(null);
@@ -53,9 +61,21 @@ export function ReportPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!id) return;
+    if (!id) {
+      setForm(createBlankForm(requestedType));
+      setExistingImage(null);
+      setFile(null);
+      setSelectedPreset(null);
+      setError("");
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    setError("");
     apiRequest<ApiData<ApiItem>>(`/api/items/${encodeURIComponent(id)}`)
       .then(({ data }) => {
+        if (!active) return;
         if (!data.isMine || data.status === "returned") {
           setError("Laporan ini tidak dapat diubah oleh akun Anda.");
           return;
@@ -68,15 +88,22 @@ export function ReportPage() {
           additionalInfo: data.additionalInfo ?? "",
           location: data.location ?? "",
           dropOffPoint: data.dropOffPoint ?? "",
-          incidentDate: data.incidentDate?.slice(0, 10) ?? currentDate,
+          incidentDate: data.incidentDate?.slice(0, 10) ?? todayLocalDate(),
           incidentTime: data.incidentTime ?? "",
           meetUpTime: data.meetUpTime ?? ""
         });
         setExistingImage(data.imageUrl);
+        setFile(null);
+        setSelectedPreset(null);
       })
-      .catch(() => setError("Laporan tidak ditemukan atau Anda tidak memiliki akses."))
-      .finally(() => setLoading(false));
-  }, [id]);
+      .catch(() => {
+        if (active) setError("Laporan tidak ditemukan atau Anda tidak memiliki akses.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [id, requestedType]);
 
   useEffect(() => {
     if (!file) {
@@ -137,7 +164,7 @@ export function ReportPage() {
     if (file) body.append("image", file);
 
     try {
-      const response = await apiRequest<ApiData<ApiItem>>(id ? `/api/items/${id}` : "/api/items", {
+      const response = await apiRequest<ApiData<ApiItem>>(id ? `/api/items/${encodeURIComponent(id)}` : "/api/items", {
         method: id ? "PUT" : "POST",
         body
       });
@@ -195,7 +222,7 @@ export function ReportPage() {
                     placeholder="Contoh: Di dekat meja nomor 14, Lab Komputer Lt. 3 Gedung A" />
                 </label>
                 <label className={styles.formField}>Tanggal kejadian
-                  <input type="date" required max={currentDate} value={form.incidentDate}
+                  <input type="date" required max={maxIncidentDate} value={form.incidentDate}
                     onChange={(event) => update("incidentDate", event.target.value)} />
                 </label>
                 <label className={styles.formField}>Perkiraan waktu <span className={styles.optional}>(opsional)</span>
