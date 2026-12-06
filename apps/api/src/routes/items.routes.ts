@@ -88,16 +88,19 @@ itemsRouter.get("/", async (request, response) => {
         ...(query.q
           ? {
               OR: [
-                { title: { contains: query.q } },
-                { description: { contains: query.q } },
-                { location: { contains: query.q } },
+                { title: { contains: query.q, mode: "insensitive" as const } },
+                { description: { contains: query.q, mode: "insensitive" as const } },
+                { location: { contains: query.q, mode: "insensitive" as const } },
+                { dropOffPoint: { contains: query.q, mode: "insensitive" as const } },
               ],
             }
           : {}),
         ...(query.reportType ? { reportType: query.reportType } : {}),
         ...(query.status ? { status: query.status } : {}),
         ...(query.category ? { category: query.category } : {}),
-        ...(query.location ? { location: query.location } : {}),
+        ...(query.location
+          ? { location: { contains: query.location, mode: "insensitive" as const } }
+          : {}),
       },
     ],
   };
@@ -174,11 +177,13 @@ itemsRouter.post(
           },
           include: { reporter: { select: reporterSelect } },
         });
+        const reportTypeLabel = input.reportType === "lost" ? "hilang" : "temuan";
+        const placeLabel = input.reportType === "lost" ? input.location : input.dropOffPoint;
         await transaction.activityLog.create({
           data: {
             userId: currentUser.id,
             itemId: createdItem.id,
-            action: `Melaporkan barang ${input.reportType}${input.location ? ` di ${input.location}` : ""}`,
+            action: `Melaporkan barang ${reportTypeLabel}${placeLabel ? ` di ${placeLabel}` : ""}`,
           },
         });
         return createdItem;
