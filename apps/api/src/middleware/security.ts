@@ -5,11 +5,18 @@ import { CSRF_COOKIE, SESSION_COOKIE, verifyCsrfToken } from "../lib/sessions.js
 const MutatingMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const SessionBootstrapPaths = new Set(["/api/auth/login", "/api/auth/register"]);
 
+const VERCEL_PREVIEW_ORIGIN =
+  /^https:\/\/rpl-web-frontend(?:-[a-z0-9-]+)?-miftahul-midzan-nur-bahri\.vercel\.app$/i;
+
 export function isAllowedOrigin(origin: string | undefined): boolean {
   if (!origin) return false;
   const normalized = origin.replace(/\/$/, "");
-  const configured = (process.env.WEB_ORIGIN ?? "http://localhost:5173").replace(/\/$/, "");
-  if (normalized === configured) return true;
+  const configuredOrigins = (process.env.WEB_ORIGIN ?? "http://localhost:5173")
+    .split(",")
+    .map((value) => value.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+  if (configuredOrigins.includes(normalized)) return true;
+  if (VERCEL_PREVIEW_ORIGIN.test(normalized)) return true;
   if (process.env.NODE_ENV !== "production") {
     return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized);
   }
