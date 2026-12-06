@@ -1,16 +1,20 @@
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const STORAGE_BUCKET = process.env.SUPABASE_STORAGE_BUCKET ?? "item-images";
+const DEFAULT_STORAGE_BUCKET = "item-images";
+
+function storageBucket(): string {
+  return process.env.SUPABASE_STORAGE_BUCKET || DEFAULT_STORAGE_BUCKET;
+}
 
 function storageConfig() {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceRoleKey) {
     throw new Error("Supabase Storage environment variables are missing.");
   }
 
   return {
-    baseUrl: SUPABASE_URL.replace(/\/$/, ""),
-    apiKey: SUPABASE_SERVICE_ROLE_KEY,
-    bucket: STORAGE_BUCKET,
+    baseUrl: supabaseUrl.replace(/\/$/, ""),
+    apiKey: serviceRoleKey,
+    bucket: storageBucket(),
   };
 }
 
@@ -101,9 +105,11 @@ export function getItemImagePublicUrl(
   }
 
   // Jika sudah berupa URL lengkap, gunakan langsung.
-  if (/^https?:\/\//i.test(objectPath)) return objectPath;
+  if (/^https?:\/\//i.test(normalizedPath)) return normalizedPath;
 
-  const config = storageConfig();
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  if (!supabaseUrl) return null;
 
-  return `${config.baseUrl}/storage/v1/object/public/${config.bucket}/${encodeObjectPath(objectPath)}`;
+  const baseUrl = supabaseUrl.replace(/\/$/, "");
+  return `${baseUrl}/storage/v1/object/public/${storageBucket()}/${encodeObjectPath(normalizedPath)}`;
 }
