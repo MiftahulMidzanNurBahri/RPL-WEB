@@ -45,8 +45,8 @@ export function ItemDetailPage() {
       });
       setMessage("");
       showToast("Pesan terkirim kepada pelapor.", "success");
-    } catch {
-      showToast("Pesan belum dapat dikirim. Silakan masuk dan coba lagi.", "error");
+    } catch (requestError) {
+      showToast(requestError instanceof Error ? requestError.message : "Pesan belum dapat dikirim. Silakan masuk dan coba lagi.", "error");
     } finally {
       setSending(false);
     }
@@ -54,11 +54,11 @@ export function ItemDetailPage() {
 
   const markReturned = async () => {
     try {
-      const response = await apiRequest<ApiData<ApiItem>>(`/api/items/${item.id}/return`, { method: "POST" });
+      const response = await apiRequest<ApiData<ApiItem>>(`/api/items/${encodeURIComponent(item.id)}/return`, { method: "POST" });
       setItem(response.data);
       showToast("Status barang diperbarui.", "success");
-    } catch {
-      showToast("Status belum dapat diperbarui.", "error");
+    } catch (requestError) {
+      showToast(requestError instanceof Error ? requestError.message : "Status belum dapat diperbarui.", "error");
     } finally {
       setConfirmReturn(false);
     }
@@ -66,11 +66,11 @@ export function ItemDetailPage() {
 
   const deleteItem = async () => {
     try {
-      await apiRequest<void>(`/api/items/${item.id}`, { method: "DELETE" });
+      await apiRequest<void>(`/api/items/${encodeURIComponent(item.id)}`, { method: "DELETE" });
       showToast("Laporan dihapus dari katalog.", "success");
       navigate("/items");
-    } catch {
-      showToast("Laporan belum dapat dihapus.", "error");
+    } catch (requestError) {
+      showToast(requestError instanceof Error ? requestError.message : "Laporan belum dapat dihapus.", "error");
     } finally {
       setConfirmDelete(false);
     }

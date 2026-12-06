@@ -88,13 +88,13 @@ export function DashboardPage() {
 
   const updateInquiry = async (inquiryId: string, status: "replied" | "resolved") => {
     try {
-      await apiRequest(`/api/inquiries/${inquiryId}`, {
+      await apiRequest(`/api/inquiries/${encodeURIComponent(inquiryId)}`, {
         method: "PATCH", body: JSON.stringify({ status })
       });
       setInquiries((current) => current.map((inquiry) => inquiry.id === inquiryId ? { ...inquiry, status } : inquiry));
       showToast(status === "resolved" ? "Pesan ditandai selesai." : "Pesan ditandai telah dibalas.", "success");
-    } catch {
-      showToast("Status pesan belum dapat diperbarui.", "error");
+    } catch (requestError) {
+      showToast(requestError instanceof Error ? requestError.message : "Status pesan belum dapat diperbarui.", "error");
     }
   };
 
@@ -129,7 +129,7 @@ export function DashboardPage() {
           Arsip <span>{archiveTotal}</span>
         </button>
         <button role="tab" aria-selected={tab === "matches"} className={tab === "matches" ? styles.tabActive : ""} onClick={() => setTab("matches")}>
-          Barang cocok <span>{matches.length}</span>
+          Barang cocok <span>{summary?.matchCount ?? matches.length}</span>
         </button>
         <button role="tab" aria-selected={tab === "messages"} className={tab === "messages" ? styles.tabActive : ""} onClick={() => setTab("messages")}>
           Pesan <span>{inquiries.filter((inquiry) => inquiry.status === "pending").length}</span>
