@@ -22,7 +22,7 @@ export async function deliverAuthEmail(options: {
   actionUrl: string;
 }): Promise<MailDeliveryResult> {
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim() || "Lost & Found Pradita <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM?.trim() || "PraditaFind <onboarding@resend.dev>";
 
   if (!resendApiKey) {
     if (process.env.NODE_ENV === "production") {

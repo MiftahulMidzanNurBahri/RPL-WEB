@@ -53,10 +53,10 @@ async function sendVerificationForUser(
   const verifyUrl = `${origin}/verify-email?token=${encodeURIComponent(token)}`;
   return deliverAuthEmail({
     to: user.email,
-    subject: "Verifikasi Email Akun Lost & Found Universitas Pradita",
+    subject: "Verifikasi Email Akun PraditaFind",
     actionUrl: verifyUrl,
-    text: `Halo ${user.name}, verifikasi email institusi Anda dengan membuka tautan berikut (berlaku 24 jam): ${verifyUrl}`,
-    html: `<p>Halo <strong>${user.name}</strong>,</p><p>Klik tautan berikut untuk memverifikasi email institusi akun Lost &amp; Found Universitas Pradita Anda (berlaku 24 jam):</p><p><a href="${verifyUrl}">Verifikasi Email Sekarang</a></p>`
+    text: `Halo ${user.name}, verifikasi email institusi Anda untuk PraditaFind dengan membuka tautan berikut (berlaku 24 jam): ${verifyUrl}`,
+    html: `<p>Halo <strong>${user.name}</strong>,</p><p>Klik tautan berikut untuk memverifikasi email institusi akun PraditaFind (Lost &amp; Found Universitas Pradita) Anda (berlaku 24 jam):</p><p><a href="${verifyUrl}">Verifikasi Email Sekarang</a></p>`
   });
 }
 
@@ -92,7 +92,7 @@ authRouter.post("/register", authLimiter, async (request, response) => {
       }
     });
     await transaction.activityLog.create({
-      data: { userId: createdUser.id, action: "Membuat akun Lost And Found" }
+      data: { userId: createdUser.id, action: "Membuat akun PraditaFind" }
     });
     return createdUser;
   });
@@ -214,10 +214,10 @@ authRouter.post("/forgot-password", authLimiter, async (request, response) => {
     const resetUrl = `${origin}/reset-password?token=${encodeURIComponent(token)}`;
     const result = await deliverAuthEmail({
       to: user.email,
-      subject: "Atur Ulang Kata Sandi Lost & Found Universitas Pradita",
+      subject: "Atur Ulang Kata Sandi PraditaFind",
       actionUrl: resetUrl,
-      text: `Halo ${user.name}, gunakan tautan berikut untuk mengatur ulang kata sandi Anda (berlaku 30 menit): ${resetUrl}`,
-      html: `<p>Halo <strong>${user.name}</strong>,</p><p>Kami menerima permintaan atur ulang kata sandi akun Lost &amp; Found Universitas Pradita Anda. Tautan ini berlaku 30 menit:</p><p><a href="${resetUrl}">Atur Ulang Kata Sandi</a></p>`
+      text: `Halo ${user.name}, gunakan tautan berikut untuk mengatur ulang kata sandi akun PraditaFind Anda (berlaku 30 menit): ${resetUrl}`,
+      html: `<p>Halo <strong>${user.name}</strong>,</p><p>Kami menerima permintaan atur ulang kata sandi akun PraditaFind (Lost &amp; Found Universitas Pradita) Anda. Tautan ini berlaku 30 menit:</p><p><a href="${resetUrl}">Atur Ulang Kata Sandi</a></p>`
     });
     if (result.previewUrl) previewUrl = result.previewUrl;
   }

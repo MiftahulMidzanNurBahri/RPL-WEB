@@ -62,7 +62,7 @@ app.use(
 );
 
 app.get("/", (_request, response) => {
-  response.json({ data: { status: "ok", service: "Lost and Found API" } });
+  response.json({ data: { status: "ok", service: "PraditaFind API" } });
 });
 app.get(["/health", "/api/health"], async (_request, response) => {
   let dbStatus = "ok";
@@ -71,7 +71,7 @@ app.get(["/health", "/api/health"], async (_request, response) => {
   } catch {
     dbStatus = "disconnected";
   }
-  response.json({ data: { status: "ok", service: "Lost and Found API", database: dbStatus } });
+  response.json({ data: { status: "ok", service: "PraditaFind API", database: dbStatus } });
 });
 app.use("/api", (request, _response, next) => {
   if (request.method !== "GET") {

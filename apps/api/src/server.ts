@@ -18,7 +18,7 @@ let server: ReturnType<typeof app.listen> | undefined;
 
 if (!process.env.VERCEL) {
   server = app.listen(port, "0.0.0.0", () => {
-    console.log(`Lost And Found API listening on http://localhost:${port}`);
+    console.log(`PraditaFind API listening on http://localhost:${port}`);
   });
 }
 
