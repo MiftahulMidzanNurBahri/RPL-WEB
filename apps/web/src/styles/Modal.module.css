@@ -4,27 +4,70 @@
   max-height: min(85vh, 760px);
   padding: 0;
   overflow: auto;
-  border: 1px solid var(--color-line);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  box-shadow: 0 24px 80px rgb(48 37 31 / 24%);
+  border: 2px solid var(--color-primary);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: 0 24px 64px rgb(14 77 69 / 26%);
 }
-.dialog::backdrop { background: rgb(48 37 31 / 38%); backdrop-filter: blur(3px); }
-.panel { padding: 22px; }
-.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 15px; border-bottom: 1px solid var(--color-line); }
-.header h2 { margin: 0; font-size: 18px; line-height: 1.4; }
-.closeButton { display: grid; width: 34px; aspect-ratio: 1; flex: 0 0 auto; place-items: center; border: 1px solid var(--color-line); background: var(--color-paper); color: var(--color-muted); cursor: pointer; }
-.closeButton:hover { background: var(--color-soft); color: var(--color-ink); }
-.body { padding-top: 18px; }
+
+.dialog::backdrop {
+  background: rgb(11 26 23 / 54%);
+  backdrop-filter: blur(3px);
+}
+
+.panel {
+  padding: 22px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--color-parchment-deep);
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.closeButton {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-parchment);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
+}
+
+.body {
+  padding-top: 18px;
+}
 
 @media (max-width: 480px) {
-  .panel { padding: 17px; }
-  .header h2 { font-size: 16px; }
+  .panel {
+    padding: 17px;
+  }
+  .header h2 {
+    font-size: 17px;
+  }
 }
 
 :global([data-theme="dark"]) .dialog {
-  box-shadow: 0 24px 80px rgb(0 0 0 / 60%);
-}
-:global([data-theme="dark"]) .dialog::backdrop {
-  background: rgb(0 0 0 / 58%);
+  border-color: var(--color-accent);
+  box-shadow: 0 24px 72px rgb(0 0 0 / 64%);
 }

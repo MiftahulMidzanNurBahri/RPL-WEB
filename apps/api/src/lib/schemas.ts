@@ -57,13 +57,23 @@ export const itemQuerySchema = z.object({
   status: z.enum(ItemStatuses).optional(),
   category: z.enum(ItemCategories).optional(),
   location: z.string().trim().max(250).optional(),
+  dateFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  dateTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   sort: z.enum(["newest", "oldest"]).default("newest"),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20)
 }).strict();
 
+export const itemReturnSchema = z.object({
+  inquiryId: z.string().trim().min(1).max(100).optional()
+}).strict();
+
 export const inquiryCreateSchema = z.object({
   kind: z.enum(InquiryKinds).default("inquiry"),
+  message: z.string().trim().min(1).max(2000)
+}).strict();
+
+export const inquiryReplySchema = z.object({
   message: z.string().trim().min(1).max(2000)
 }).strict();
 

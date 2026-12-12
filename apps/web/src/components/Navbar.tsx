@@ -1,22 +1,68 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { ArrowRight, CircleUserRound, LayoutDashboard, LogOut, Menu, Moon, PackageSearch, Plus, Sun, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import {
+  Clock3,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  MapPin,
+  Menu,
+  Moon,
+  PackageSearch,
+  PlusSquare,
+  ShieldCheck,
+  Sun,
+  X
+} from "lucide-react";
+import { apiRequest, type ApiData } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
 import { useToast } from "./Toast";
 import { useTheme } from "../theme/ThemeContext";
 import styles from "../styles/Navbar.module.css";
 
 const links = [
-  { to: "/items", label: "Cari barang", icon: PackageSearch },
-  { to: "/report", label: "Buat laporan", icon: Plus },
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard }
+  { to: "/", label: "Beranda", end: true },
+  { to: "/items", label: "Cari Barang", end: false },
+  { to: "/report", label: "Buat Laporan", end: false },
+  { to: "/dashboard", label: "Dashboard", end: false }
 ];
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [attentionCount, setAttentionCount] = useState(0);
   const { user, signOut } = useAuth();
   const { showToast } = useToast();
   const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!user) {
+      setAttentionCount(0);
+      return;
+    }
+    let active = true;
+    apiRequest<ApiData<{ matchCount?: number; pendingInquiries?: number }>>("/api/dashboard/me")
+      .then((res) => {
+        if (!active) return;
+        const count = (res.data.pendingInquiries ?? 0) + (res.data.matchCount ?? 0);
+        setAttentionCount(count);
+      })
+      .catch(() => {
+        if (active) setAttentionCount(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const logout = async () => {
     try {
@@ -30,67 +76,146 @@ export function Navbar() {
 
   return (
     <header className={styles.header}>
-      <div className={styles.inner}>
-        <Link className={styles.brand} to="/" aria-label="Lost And Found Universitas Pradita">
-          <span className={styles.brandMark} aria-hidden="true"><PackageSearch size={21} /></span>
-          <span className={styles.brandText}>
-            <strong>Lost &amp; Found</strong>
-            <small>UNIVERSITAS PRADITA</small>
-          </span>
-        </Link>
+      <div className={styles.topBar}>
+        <div className={styles.topInner}>
+          <Link className={styles.brand} to="/" aria-label="Lost And Found Universitas Pradita" onClick={() => setMenuOpen(false)}>
+            <span className={styles.brandMark} aria-hidden="true">
+              <PackageSearch size={20} strokeWidth={2.2} />
+            </span>
+            <span className={styles.brandText}>
+              <strong>
+                Lost <span>&amp; Found</span>
+              </strong>
+              <small>UNIVERSITAS PRADITA</small>
+            </span>
+          </Link>
 
-        <button
-          className={styles.menuToggle}
-          type="button"
-          aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
+          <div className={styles.utilityList} aria-label="Informasi layanan kampus">
+            <div className={styles.utilityItem}>
+              <span className={styles.utilityIcon} aria-hidden="true"><Clock3 size={16} /></span>
+              <span>
+                <small>Jam Layanan</small>
+                <strong>09:00 - 19:00 WIB</strong>
+              </span>
+            </div>
+            <div className={styles.utilityItem}>
+              <span className={styles.utilityIcon} aria-hidden="true"><ShieldCheck size={16} /></span>
+              <span>
+                <small>Titik Penyerahan</small>
+                <strong>Student Lounge Gd. A Lt. 2</strong>
+              </span>
+            </div>
+            <div className={styles.utilityItem}>
+              <span className={styles.utilityIcon} aria-hidden="true"><MapPin size={16} /></span>
+              <span>
+                <small>Area Kampus</small>
+                <strong>Gading Serpong</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-        <nav className={`${styles.navigation} ${menuOpen ? styles.navigationOpen : ""}`} aria-label="Navigasi utama">
-          <div className={styles.navLinks}>
-            {links.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
+      <div className={styles.navBarWrap}>
+        <div className={styles.navBar}>
+          <div className={styles.mobileBar}>
+            <button
+              className={styles.menuToggle}
+              type="button"
+              aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+              <span>Menu</span>
+            </button>
+          </div>
+
+          <nav className={`${styles.navigation} ${menuOpen ? styles.navigationOpen : ""}`} aria-label="Navigasi utama">
+            <div className={styles.navLinks}>
+              {links.map(({ to, label, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span>{label}</span>
+                  {to === "/dashboard" && user && attentionCount > 0 && (
+                    <span
+                      className={styles.navBadge}
+                      aria-label={`${attentionCount} pembaruan pesan atau kecocokan`}
+                    >
+                      {attentionCount}
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+
+            <div className={styles.accountLinks}>
+              <button
+                className={styles.squareAction}
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
+                title={theme === "dark" ? "Mode terang" : "Mode gelap"}
+              >
+                {theme === "dark" ? <Sun size={17} strokeWidth={2.1} aria-hidden="true" /> : <Moon size={17} strokeWidth={2.1} aria-hidden="true" />}
+              </button>
+
+              <Link
+                className={`${styles.squareAction} ${styles.quickReportMobile}`}
+                to="/report"
+                aria-label="Buat laporan baru"
+                title="Buat laporan baru"
                 onClick={() => setMenuOpen(false)}
               >
-                <Icon size={17} strokeWidth={1.9} />
-                <span>{label}</span>
-              </NavLink>
-            ))}
-          </div>
-          <div className={styles.accountLinks}>
-            <button
-              className={styles.themeToggle}
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
-              title={theme === "dark" ? "Mode terang" : "Mode gelap"}
-            >
-              {theme === "dark" ? <Sun size={17} strokeWidth={2} /> : <Moon size={17} strokeWidth={2} />}
-            </button>
-            {user ? <>
-              <NavLink className={styles.profileLink} to="/profile" onClick={() => setMenuOpen(false)}>
-                <span className={styles.avatar}>{user.avatarInitials}</span>
-                <span>{user.name.split(" ")[0]}</span>
-              </NavLink>
-              <button className={styles.logoutButton} type="button" title="Keluar" aria-label="Keluar" onClick={() => void logout()}>
-                <LogOut size={17} />
-              </button>
-            </> : <>
-              <NavLink className={styles.profileLink} to="/login" onClick={() => setMenuOpen(false)}>
-                <CircleUserRound size={18} /><span>Profil</span>
-              </NavLink>
-              <Link className={styles.loginLink} to="/login" onClick={() => setMenuOpen(false)}>
-                <span>Masuk</span><ArrowRight size={16} />
+                <PlusSquare size={17} aria-hidden="true" />
               </Link>
-            </>}
-          </div>
-        </nav>
+
+              {user ? (
+                <>
+                  <NavLink
+                    className={({ isActive }) => `${styles.profileLink} ${isActive ? styles.profileLinkActive : ""}`}
+                    to="/profile"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span className={styles.avatar}>{user.avatarInitials}</span>
+                    <span>{user.name.split(" ")[0]}</span>
+                  </NavLink>
+                  <button
+                    className={styles.squareAction}
+                    type="button"
+                    title="Keluar dari akun"
+                    aria-label="Keluar dari akun"
+                    onClick={() => void logout()}
+                  >
+                    <LogOut size={17} aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <Link className={styles.loginLink} to="/login" onClick={() => setMenuOpen(false)}>
+                  <LogIn size={15} aria-hidden="true" />
+                  <span>Masuk</span>
+                </Link>
+              )}
+
+              {user && (
+                <Link
+                  className={styles.squareAction}
+                  to="/dashboard"
+                  title="Buka dashboard"
+                  aria-label="Buka dashboard"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <LayoutDashboard size={17} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </nav>
+        </div>
       </div>
     </header>
   );

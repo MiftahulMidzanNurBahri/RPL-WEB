@@ -163,7 +163,42 @@ test("E2E API Flow: Authentication, Catalog, Items, Inquiries, and Return Lifecy
     const targetInquiry = inquiriesList.find((i: { id: string }) => i.id === inquiryData.id);
     assert.ok(targetInquiry);
 
-    // 9. Student updates inquiry status to replied
+    // 9. Student replies to inquiry (two-way thread) and auto-transitions status to replied
+    const replyByRecipientRes = await fetch(`${baseUrl}/api/inquiries/${inquiryData.id}/replies`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: studentAuth.cookieHeader,
+        "x-csrf-token": studentAuth.csrfToken,
+        Origin: "http://localhost:5173"
+      },
+      body: JSON.stringify({ message: "Benar, ada goresan huruf B di tutup baterai. Bisa ketemu jam 13:00?" })
+    });
+    assert.equal(replyByRecipientRes.status, 201);
+    const replyData = (await replyByRecipientRes.json()).data;
+    assert.equal(replyData.status, "replied");
+
+    const replyBySenderRes = await fetch(`${baseUrl}/api/inquiries/${inquiryData.id}/replies`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: facultyAuth.cookieHeader,
+        "x-csrf-token": facultyAuth.csrfToken,
+        Origin: "http://localhost:5173"
+      },
+      body: JSON.stringify({ message: "Baik, saya tunggu di Student Lounge Lt. 2." })
+    });
+    assert.equal(replyBySenderRes.status, 201);
+
+    const inquiriesAfterReplyRes = await fetch(`${baseUrl}/api/inquiries/${inquiryData.id}`, {
+      headers: { Cookie: studentAuth.cookieHeader, Origin: "http://localhost:5173" }
+    });
+    assert.equal(inquiriesAfterReplyRes.status, 200);
+    const inquiryThread = (await inquiriesAfterReplyRes.json()).data;
+    assert.equal(inquiryThread.status, "replied");
+    assert.equal(inquiryThread.replies.length, 2);
+
+    // 9b. Student updates inquiry status via PATCH
     const patchInquiryRes = await fetch(`${baseUrl}/api/inquiries/${inquiryData.id}`, {
       method: "PATCH",
       headers: {
@@ -191,7 +226,7 @@ test("E2E API Flow: Authentication, Catalog, Items, Inquiries, and Return Lifecy
     const returnedItem = (await returnItemRes.json()).data;
     assert.equal(returnedItem.status, "returned");
 
-    // 11. Returned item is excluded from active catalog query
+    // 11. Returned item is excluded from active catalog query, but visible when status=returned
     const catalogRes = await fetch(`${baseUrl}/api/items?q=Kalkulator`, {
       headers: { Origin: "http://localhost:5173" }
     });
@@ -199,6 +234,13 @@ test("E2E API Flow: Authentication, Catalog, Items, Inquiries, and Return Lifecy
     const catalogList = (await catalogRes.json()).data;
     const foundInActive = catalogList.some((item: { id: string }) => item.id === lostItem.id);
     assert.equal(foundInActive, false); // Excluded from active catalog!
+
+    const returnedCatalogRes = await fetch(`${baseUrl}/api/items?status=returned&q=Kalkulator`, {
+      headers: { Origin: "http://localhost:5173" }
+    });
+    assert.equal(returnedCatalogRes.status, 200);
+    const returnedCatalogList = (await returnedCatalogRes.json()).data;
+    assert.equal(returnedCatalogList.some((item: { id: string }) => item.id === lostItem.id), true);
 
     // 12. Dashboard summary counts correctly
     const summaryRes = await fetch(`${baseUrl}/api/dashboard/summary`, {

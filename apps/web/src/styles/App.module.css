@@ -5,12 +5,18 @@
 }
 
 .main {
-  width: min(100% - 48px, 1240px);
-  min-height: 48vh;
+  width: 100%;
+  min-height: 50vh;
   flex: 1;
+}
+
+.container {
+  width: min(100% - 48px, 1240px);
   margin: 0 auto;
 }
 
 @media (max-width: 600px) {
-  .main { width: min(100% - 32px, 1240px); }
+  .container {
+    width: min(100% - 32px, 1240px);
+  }
 }

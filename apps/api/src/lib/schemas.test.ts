@@ -3,7 +3,9 @@ import test from "node:test";
 import {
   itemCreateSchema,
   itemQuerySchema,
+  itemReturnSchema,
   inquiryCreateSchema,
+  inquiryReplySchema,
   inquiryUpdateSchema,
   parseIncidentDate,
   emailSchema,
@@ -366,4 +368,22 @@ test("[SCH-45] initials extracts two uppercase letters from full name", () => {
   assert.equal(initials("Miftahul Midzan"), "MM");
   assert.equal(initials("Ayu"), "A");
   assert.equal(initials("Sarah Jane Jenkins"), "SJ");
+});
+
+test("[SCH-46] inquiryReplySchema trims and validates reply message", () => {
+  const reply = parseInput(inquiryReplySchema, { message: "  Ketemu di Student Lounge jam 14:00  " });
+  assert.equal(reply.message, "Ketemu di Student Lounge jam 14:00");
+  assert.throws(() => parseInput(inquiryReplySchema, { message: "   " }));
+});
+
+test("[SCH-47] itemQuerySchema accepts valid dateFrom and dateTo filters", () => {
+  const query = parseInput(itemQuerySchema, { dateFrom: "2026-12-01", dateTo: "2026-12-12" });
+  assert.equal(query.dateFrom, "2026-12-01");
+  assert.equal(query.dateTo, "2026-12-12");
+  assert.throws(() => parseInput(itemQuerySchema, { dateFrom: "12-01-2026" }));
+});
+
+test("[SCH-48] itemReturnSchema accepts empty body or optional inquiryId", () => {
+  assert.deepEqual(parseInput(itemReturnSchema, {}), {});
+  assert.equal(parseInput(itemReturnSchema, { inquiryId: "inq-123" }).inquiryId, "inq-123");
 });

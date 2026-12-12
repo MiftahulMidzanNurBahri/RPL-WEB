@@ -7,7 +7,7 @@ import { itemDto, paginationDto, userDto } from "../lib/dto.js";
 import { prisma } from "../lib/prisma.js";
 import { profileFields } from "../lib/schemas.js";
 import { parseInput, paginationSchema } from "../lib/validation.js";
-import { inquiryCreateSchema, inquiryUpdateSchema } from "../lib/schemas.js";
+import { inquiryCreateSchema, inquiryReplySchema, inquiryUpdateSchema } from "../lib/schemas.js";
 import { scoreMatch } from "../services/matching.js";
 import { activeReportWhere, archiveExpiredReports } from "../services/item-archiving.js";
 
@@ -122,11 +122,12 @@ domainRouter.get("/dashboard/me", requireAuth, async (request, response) => {
   const userId = authenticatedUser(request).id;
   const now = new Date();
   const activeWhere = activeReportWhere(now);
-  const [lost, found, returned, matches, recentItems] = await Promise.all([
+  const [lost, found, returned, matches, pendingInquiries, recentItems] = await Promise.all([
     prisma.item.count({ where: { ...activeWhere, reporterId: userId, status: "lost" } }),
     prisma.item.count({ where: { ...activeWhere, reporterId: userId, status: "found" } }),
     prisma.item.count({ where: { reporterId: userId, status: "returned", deletedAt: null } }),
     findMatches(userId),
+    prisma.inquiry.count({ where: { recipientId: userId, status: "pending" } }),
     prisma.item.findMany({
       where: {
         reporterId: userId,
@@ -144,6 +145,7 @@ domainRouter.get("/dashboard/me", requireAuth, async (request, response) => {
       found,
       returned,
       matchCount: matches.length,
+      pendingInquiries,
       recentItems: recentItems.map((item) => itemDto(item, { isMine: true, includePrivate: true }))
     }
   });
@@ -186,8 +188,52 @@ domainRouter.post("/items/:id/inquiries", requireAuth, inquiryLimiter, async (re
     });
     return created;
   });
-  response.status(201).json({ data: inquiry });
+  response.status(201).json({ data: { ...inquiry, replies: [] } });
 });
+
+interface InquiryReplyDto {
+  id: string;
+  inquiryId: string;
+  message: string;
+  createdAt: Date;
+  sender: { id: string; name: string; avatarInitials: string };
+}
+
+async function loadRepliesForInquiries(
+  inquiries: Array<{ id: string; senderId: string; recipientId: string }>
+): Promise<Map<string, InquiryReplyDto[]>> {
+  const byInquiry = new Map<string, InquiryReplyDto[]>();
+  if (inquiries.length === 0) return byInquiry;
+
+  const inquiryIds = new Set(inquiries.map((inquiry) => inquiry.id));
+  const participantIds = [...new Set(inquiries.flatMap((inquiry) => [inquiry.senderId, inquiry.recipientId]))];
+
+  const logs = await prisma.activityLog.findMany({
+    where: { userId: { in: participantIds } },
+    orderBy: { createdAt: "asc" },
+    include: { user: { select: participantSelect } }
+  });
+
+  for (const log of logs) {
+    if (!log.metadata || typeof log.metadata !== "object" || Array.isArray(log.metadata)) continue;
+    const meta = log.metadata as Record<string, unknown>;
+    if (meta.type !== "inquiry_reply") continue;
+    if (typeof meta.inquiryId !== "string" || !inquiryIds.has(meta.inquiryId)) continue;
+    if (typeof meta.message !== "string") continue;
+
+    const list = byInquiry.get(meta.inquiryId) ?? [];
+    list.push({
+      id: log.id,
+      inquiryId: meta.inquiryId,
+      message: meta.message,
+      createdAt: log.createdAt,
+      sender: log.user
+    });
+    byInquiry.set(meta.inquiryId, list);
+  }
+
+  return byInquiry;
+}
 
 domainRouter.get("/inquiries", requireAuth, async (request, response) => {
   const query = parseInput(paginationSchema, request.query);
@@ -207,7 +253,12 @@ domainRouter.get("/inquiries", requireAuth, async (request, response) => {
     }),
     prisma.inquiry.count({ where })
   ]);
-  response.json({ data: inquiries, pagination: paginationDto(query.page, query.pageSize, total) });
+  const repliesByInquiry = await loadRepliesForInquiries(inquiries);
+  const data = inquiries.map((inquiry) => ({
+    ...inquiry,
+    replies: repliesByInquiry.get(inquiry.id) ?? []
+  }));
+  response.json({ data, pagination: paginationDto(query.page, query.pageSize, total) });
 });
 
 domainRouter.get("/inquiries/:id", requireAuth, async (request, response) => {
@@ -223,7 +274,62 @@ domainRouter.get("/inquiries/:id", requireAuth, async (request, response) => {
     }
   });
   if (!inquiry) throw new ApiError(404, "INQUIRY_NOT_FOUND", "Pesan tidak ditemukan.");
-  response.json({ data: inquiry });
+  const repliesByInquiry = await loadRepliesForInquiries([inquiry]);
+  response.json({ data: { ...inquiry, replies: repliesByInquiry.get(inquiry.id) ?? [] } });
+});
+
+domainRouter.post("/inquiries/:id/replies", requireAuth, inquiryLimiter, async (request, response) => {
+  const input = parseInput(inquiryReplySchema, request.body);
+  const inquiryId = request.params.id;
+  if (typeof inquiryId !== "string") throw new ApiError(400, "INVALID_INQUIRY_ID", "ID pesan tidak valid.");
+  const user = authenticatedUser(request);
+
+  const inquiry = await prisma.inquiry.findFirst({
+    where: { id: inquiryId, OR: [{ senderId: user.id }, { recipientId: user.id }] },
+    include: { item: { select: { id: true, title: true } } }
+  });
+  if (!inquiry) throw new ApiError(404, "INQUIRY_NOT_FOUND", "Pesan tidak ditemukan.");
+  if (inquiry.status === "resolved") {
+    throw new ApiError(409, "INQUIRY_RESOLVED", "Percakapan pesan ini sudah ditandai selesai.");
+  }
+
+  const nextStatus =
+    inquiry.recipientId === user.id && inquiry.status === "pending" ? "replied" : inquiry.status;
+
+  const replyLog = await prisma.$transaction(async (transaction) => {
+    if (nextStatus !== inquiry.status) {
+      await transaction.inquiry.update({
+        where: { id: inquiry.id },
+        data: { status: nextStatus }
+      });
+    }
+    return transaction.activityLog.create({
+      data: {
+        userId: user.id,
+        itemId: inquiry.itemId,
+        action: inquiry.item
+          ? `Membalas pesan terkait laporan ${inquiry.item.title}`
+          : "Membalas pesan klaim/pertanyaan",
+        metadata: {
+          type: "inquiry_reply",
+          inquiryId: inquiry.id,
+          message: input.message
+        }
+      },
+      include: { user: { select: participantSelect } }
+    });
+  });
+
+  response.status(201).json({
+    data: {
+      id: replyLog.id,
+      inquiryId: inquiry.id,
+      message: input.message,
+      createdAt: replyLog.createdAt,
+      status: nextStatus,
+      sender: replyLog.user
+    }
+  });
 });
 
 domainRouter.patch("/inquiries/:id", requireAuth, async (request, response) => {
@@ -256,7 +362,8 @@ domainRouter.patch("/inquiries/:id", requireAuth, async (request, response) => {
     });
     return result;
   });
-  response.json({ data: updated });
+  const repliesByInquiry = await loadRepliesForInquiries([updated]);
+  response.json({ data: { ...updated, replies: repliesByInquiry.get(updated.id) ?? [] } });
 });
 
 domainRouter.get("/profile", requireAuth, async (request, response) => {

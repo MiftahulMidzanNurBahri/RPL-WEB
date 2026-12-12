@@ -7,6 +7,7 @@ import { itemDto, paginationDto } from "../lib/dto.js";
 import {
   itemCreateSchema,
   itemQuerySchema,
+  itemReturnSchema,
   parseIncidentDate,
 } from "../lib/schemas.js";
 import { parseInput } from "../lib/validation.js";
@@ -81,9 +82,13 @@ itemsRouter.get("/", async (request, response) => {
   await archiveExpiredReports();
   const query = parseInput(itemQuerySchema, request.query);
   const now = new Date();
+  const lifecycleWhere =
+    query.status === "returned"
+      ? { status: "returned", deletedAt: null }
+      : activeReportWhere(now);
   const where = {
     AND: [
-      activeReportWhere(now),
+      lifecycleWhere,
       {
         ...(query.q
           ? {
@@ -100,6 +105,18 @@ itemsRouter.get("/", async (request, response) => {
         ...(query.category ? { category: query.category } : {}),
         ...(query.location
           ? { location: { contains: query.location, mode: "insensitive" as const } }
+          : {}),
+        ...(query.dateFrom || query.dateTo
+          ? {
+              incidentDate: {
+                ...(query.dateFrom
+                  ? { gte: new Date(`${query.dateFrom}T00:00:00.000Z`) }
+                  : {}),
+                ...(query.dateTo
+                  ? { lte: new Date(`${query.dateTo}T23:59:59.999Z`) }
+                  : {}),
+              },
+            }
           : {}),
       },
     ],
@@ -156,20 +173,16 @@ itemsRouter.post(
           data: {
             reporterId: currentUser.id,
             title: input.title,
-            category:
-              input.reportType === "lost" ? (input.category ?? null) : null,
+            category: input.category ?? null,
             reportType: input.reportType,
             status: input.reportType,
             description: input.description,
-            additionalInfo:
-              input.reportType === "lost" ? input.additionalInfo || null : null,
-            location:
-              input.reportType === "lost" ? (input.location ?? null) : null,
+            additionalInfo: input.additionalInfo || null,
+            location: input.location ?? null,
             dropOffPoint:
               input.reportType === "found" ? input.dropOffPoint || null : null,
             incidentDate: incidentDate(input.incidentDate),
-            incidentTime:
-              input.reportType === "lost" ? input.incidentTime || null : null,
+            incidentTime: input.incidentTime || null,
             meetUpTime:
               input.reportType === "found" ? input.meetUpTime || null : null,
             imagePath,
@@ -289,20 +302,16 @@ itemsRouter.put(
           where: { id: existingItem.id },
           data: {
             title: input.title,
-            category:
-              input.reportType === "lost" ? (input.category ?? null) : null,
+            category: input.category ?? null,
             reportType: input.reportType,
             status: input.reportType,
             description: input.description,
-            additionalInfo:
-              input.reportType === "lost" ? input.additionalInfo || null : null,
-            location:
-              input.reportType === "lost" ? (input.location ?? null) : null,
+            additionalInfo: input.additionalInfo || null,
+            location: input.location ?? null,
             dropOffPoint:
               input.reportType === "found" ? input.dropOffPoint || null : null,
             incidentDate: incidentDate(input.incidentDate),
-            incidentTime:
-              input.reportType === "lost" ? input.incidentTime || null : null,
+            incidentTime: input.incidentTime || null,
             meetUpTime:
               input.reportType === "found" ? input.meetUpTime || null : null,
             ...(replacementImage ? { imagePath: replacementImage } : {}),
@@ -431,8 +440,34 @@ itemsRouter.delete("/:id", requireAuth, async (request, response) => {
 itemsRouter.post("/:id/return", requireAuth, async (request, response) => {
   const currentUser = authenticatedUser(request);
   const itemId = itemIdFrom(request);
+  const input = parseInput(itemReturnSchema, request.body ?? {});
   const returnedAt = new Date();
   const updatedItem = await prisma.$transaction(async (transaction) => {
+    let matchedInquiry:
+      | { id: string; senderId: string; sender: { id: string; name: string } }
+      | null = null;
+    if (input.inquiryId) {
+      matchedInquiry = await transaction.inquiry.findFirst({
+        where: {
+          id: input.inquiryId,
+          itemId,
+          recipientId: currentUser.id,
+        },
+        select: {
+          id: true,
+          senderId: true,
+          sender: { select: { id: true, name: true } },
+        },
+      });
+      if (!matchedInquiry) {
+        throw new ApiError(
+          404,
+          "INQUIRY_NOT_FOUND",
+          "Pesan klaim yang dipilih tidak ditemukan.",
+        );
+      }
+    }
+
     const result = await transaction.item.updateMany({
       where: {
         id: itemId,
@@ -459,6 +494,14 @@ itemsRouter.post("/:id/return", requireAuth, async (request, response) => {
         "Barang sudah ditandai selesai.",
       );
     }
+
+    if (matchedInquiry) {
+      await transaction.inquiry.update({
+        where: { id: matchedInquiry.id },
+        data: { status: "resolved" },
+      });
+    }
+
     const item = await transaction.item.findUniqueOrThrow({
       where: { id: itemId },
       include: { reporter: { select: reporterSelect } },
@@ -467,7 +510,18 @@ itemsRouter.post("/:id/return", requireAuth, async (request, response) => {
       data: {
         userId: currentUser.id,
         itemId,
-        action: "Menandai barang telah dikembalikan",
+        action: matchedInquiry
+          ? `Menandai barang telah dikembalikan (${matchedInquiry.sender.name})`
+          : "Menandai barang telah dikembalikan",
+        ...(matchedInquiry
+          ? {
+              metadata: {
+                inquiryId: matchedInquiry.id,
+                recipientUserId: matchedInquiry.senderId,
+                recipientName: matchedInquiry.sender.name,
+              },
+            }
+          : {}),
       },
     });
     return item;
