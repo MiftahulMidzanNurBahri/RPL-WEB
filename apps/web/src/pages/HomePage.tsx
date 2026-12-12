@@ -118,7 +118,7 @@ export function HomePage() {
             <div className={styles.heroCopy}>
               <div className={styles.eyebrow}>
                 <span />
-                LAYANAN KAMPUS UNIVERSITAS PRADITA
+                PRADITAFIND | UNIVERSITAS PRADITA
               </div>
               <h1>
                 BERSAMA KEMBALIKAN <span>BARANG KAMPUS.</span>

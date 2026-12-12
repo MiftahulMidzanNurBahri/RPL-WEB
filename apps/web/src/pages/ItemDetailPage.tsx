@@ -122,7 +122,7 @@ export function ItemDetailPage() {
   const whatsappShareUrl = (() => {
     const label = item.reportType === "lost" ? "Barang Hilang" : "Barang Ditemukan";
     const place = item.location || item.dropOffPoint || "Kampus Universitas Pradita";
-    const text = `[Lost & Found Pradita] ${label}: ${item.title} (${place}). Cek detailnya di sini: ${shareUrl}`;
+    const text = `[PraditaFind] ${label}: ${item.title} (${place}). Cek detailnya di sini: ${shareUrl}`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   })();
 
