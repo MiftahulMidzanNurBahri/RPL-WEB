@@ -124,6 +124,7 @@ export interface ApiUser {
   id: string;
   name: string;
   email: string;
+  emailVerified?: boolean;
   studentNumber: string | null;
   phone: string | null;
   role: "student" | "faculty_staff" | "campus_staff";

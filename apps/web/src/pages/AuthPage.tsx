@@ -130,10 +130,18 @@ export function AuthPage() {
                 <input maxLength={40} value={studentNumber} onChange={(event) => setStudentNumber(event.target.value)} />
               </label>
             )}
-            <label className={styles.formField}>
-              Kata sandi
+            <div className={styles.formField}>
+              <div className={styles.fieldLabelRow}>
+                <label htmlFor="auth-password-input">Kata sandi</label>
+                {!isRegister && (
+                  <Link className={styles.forgotLink} to="/forgot-password">
+                    Lupa kata sandi?
+                  </Link>
+                )}
+              </div>
               <span className={styles.passwordInputWrap}>
                 <input
+                  id="auth-password-input"
                   type={passwordVisible ? "text" : "password"}
                   autoComplete={isRegister ? "new-password" : "current-password"}
                   required
@@ -153,7 +161,7 @@ export function AuthPage() {
                 </button>
               </span>
               {isRegister && <small>Minimal 8 karakter.</small>}
-            </label>
+            </div>
             {isRegister && (
               <label className={styles.formField}>
                 Konfirmasi kata sandi

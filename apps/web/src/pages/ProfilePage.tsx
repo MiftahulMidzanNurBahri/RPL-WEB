@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Activity, ArrowRight, KeyRound, Save, ShieldCheck, UserRound } from "lucide-react";
+import { EmailVerificationNotice } from "../components/EmailVerificationNotice";
 import { apiRequest, type ApiData, type ApiList, type ApiUser } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
 import { useToast } from "../components/Toast";
@@ -131,6 +132,7 @@ export function ProfilePage() {
               <span>Email institusi</span>
               <strong>{profile.email}</strong>
             </div>
+            <EmailVerificationNotice emailVerified={profile.emailVerified} variant="profile" />
             {profile.studentNumber && (
               <div className={styles.profileMeta}>
                 <span>NIM</span>

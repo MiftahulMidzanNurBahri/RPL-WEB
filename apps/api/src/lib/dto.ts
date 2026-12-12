@@ -3,9 +3,11 @@ import { getItemImagePublicUrl } from "./storage.js";
 
 type PublicReporter = Pick<User, "id" | "name" | "avatarInitials">;
 
-export function userDto(user: User) {
+export function userDto(user: User, options?: { emailVerified?: boolean }) {
   const { passwordHash: _passwordHash, ...safeUser } = user;
-  return safeUser;
+  return options?.emailVerified === undefined
+    ? safeUser
+    : { ...safeUser, emailVerified: options.emailVerified };
 }
 
 export function itemDto(

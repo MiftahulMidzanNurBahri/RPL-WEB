@@ -9,8 +9,10 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { HomePage } from "./pages/HomePage";
 import { ItemDetailPage } from "./pages/ItemDetailPage";
 import { ItemsPage } from "./pages/ItemsPage";
+import { PasswordRecoveryPage } from "./pages/PasswordRecoveryPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { ReportPage } from "./pages/ReportPage";
+import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 import { ThemeProvider } from "./theme/ThemeContext";
 import styles from "./styles/App.module.css";
 
@@ -25,6 +27,9 @@ function AppShell() {
           <Route path="/items/:id" element={<ItemDetailPage />} />
           <Route path="/login" element={<AuthPage />} />
           <Route path="/register" element={<AuthPage />} />
+          <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
+          <Route path="/reset-password" element={<PasswordRecoveryPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/report" element={<ReportPage />} />
             <Route path="/items/:id/edit" element={<ReportPage />} />

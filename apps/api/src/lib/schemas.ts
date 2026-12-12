@@ -116,6 +116,23 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128)
 }).strict();
 
+export const emailVerificationConfirmSchema = z.object({
+  token: z.string().trim().min(10).max(2048)
+}).strict();
+
+export const forgotPasswordSchema = z.object({
+  email: emailSchema
+}).strict();
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(10).max(2048),
+  newPassword: z.string().min(8).max(128),
+  confirmPassword: z.string().min(8).max(128)
+}).strict().refine((input) => input.newPassword === input.confirmPassword, {
+  message: "Kata sandi baru dan konfirmasi kata sandi tidak sama.",
+  path: ["confirmPassword"]
+});
+
 export function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
 }

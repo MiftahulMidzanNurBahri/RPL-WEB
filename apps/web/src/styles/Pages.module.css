@@ -2779,6 +2779,242 @@
   border-color: rgb(11 26 23 / 40%);
 }
 
+/* --- Email Verification & Password Recovery --- */
+.fieldLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.fieldLabelRow label {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.forgotLink {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--teal-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.forgotLink:hover {
+  color: var(--amber-ink);
+}
+
+.recoverySuccess {
+  display: grid;
+  gap: 1rem;
+  padding-top: 0.25rem;
+}
+
+.recoverySuccess p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.devPreviewBox {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--teal-deep);
+  background: var(--parchment);
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.devPreviewBox p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.verifyCard {
+  max-width: 580px;
+  margin: 2rem auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.verifyCard h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  line-height: 1.15;
+}
+
+.verifyCard p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.verifyIconOk,
+.verifyIconError,
+.verifyIconPending {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.verifyIconOk {
+  background: rgb(14 77 69 / 12%);
+  color: var(--teal-deep);
+}
+
+.verifyIconError {
+  background: rgb(180 35 24 / 12%);
+  color: #b42318;
+}
+
+.verifyIconPending {
+  background: rgb(243 174 30 / 22%);
+  color: #7d4e00;
+}
+
+.verifyStatusOk,
+.verifyStatusPending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+}
+
+.verifyStatusOk {
+  color: var(--teal-deep);
+}
+
+.verifyStatusPending {
+  color: #8a5600;
+}
+
+.verifyPendingStack {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.2rem;
+}
+
+.verifyBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgb(243 174 30 / 45%);
+  background: var(--parchment);
+}
+
+.verifyBannerContent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  flex: 1 1 320px;
+}
+
+.verifyBannerContent strong {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.verifyBannerContent p {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.verifyBannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.verifyFeedbackOk {
+  margin: 0.35rem 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+
+.verifyFeedbackErr {
+  margin: 0.35rem 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #b42318;
+}
+
+:global([data-theme="dark"]) .forgotLink,
+:global([data-theme="dark"]) .verifyStatusOk,
+:global([data-theme="dark"]) .verifyFeedbackOk {
+  color: var(--amber);
+}
+
+:global([data-theme="dark"]) .verifyStatusPending {
+  color: #fcd37b;
+}
+
+:global([data-theme="dark"]) .verifyIconOk {
+  background: rgb(245 183 49 / 16%);
+  color: var(--amber);
+}
+
+:global([data-theme="dark"]) .verifyIconError,
+:global([data-theme="dark"]) .verifyFeedbackErr {
+  color: #fda29b;
+}
+
+:global([data-theme="dark"]) .verifyIconError {
+  background: rgb(240 68 56 / 18%);
+}
+
+:global([data-theme="dark"]) .verifyIconPending {
+  background: rgb(245 183 49 / 20%);
+  color: var(--amber);
+}
+
+:global([data-theme="dark"]) .devPreviewBox,
+:global([data-theme="dark"]) .verifyBanner {
+  background: var(--surface-alt);
+  border-color: rgb(245 183 49 / 35%);
+}
+
+@media (max-width: 640px) {
+  .verifyBanner {
+    padding: 0.95rem 1rem;
+  }
+
+  .verifyBannerActions {
+    width: 100%;
+  }
+
+  .verifyBannerActions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
 @media print {
   :global(header),
   :global(footer),

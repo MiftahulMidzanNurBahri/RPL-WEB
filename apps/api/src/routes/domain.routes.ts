@@ -4,6 +4,7 @@ import { z } from "zod";
 import { authenticatedUser, requireAuth } from "../middleware/auth.js";
 import { ApiError } from "../lib/errors.js";
 import { itemDto, paginationDto, userDto } from "../lib/dto.js";
+import { isEmailVerified } from "../lib/verification-status.js";
 import { prisma } from "../lib/prisma.js";
 import { profileFields } from "../lib/schemas.js";
 import { parseInput, paginationSchema } from "../lib/validation.js";
@@ -369,7 +370,8 @@ domainRouter.patch("/inquiries/:id", requireAuth, async (request, response) => {
 domainRouter.get("/profile", requireAuth, async (request, response) => {
   const user = await prisma.user.findUnique({ where: { id: authenticatedUser(request).id } });
   if (!user) throw new ApiError(404, "USER_NOT_FOUND", "Akun tidak ditemukan.");
-  response.json({ data: userDto(user) });
+  const emailVerified = await isEmailVerified(user.id, user.email);
+  response.json({ data: userDto(user, { emailVerified }) });
 });
 
 domainRouter.put("/profile", requireAuth, async (request, response) => {
@@ -389,7 +391,8 @@ domainRouter.put("/profile", requireAuth, async (request, response) => {
     await transaction.activityLog.create({ data: { userId, action: "Memperbarui profil" } });
     return updated;
   });
-  response.json({ data: userDto(user) });
+  const emailVerified = await isEmailVerified(user.id, user.email);
+  response.json({ data: userDto(user, { emailVerified }) });
 });
 
 domainRouter.get("/activities", requireAuth, async (request, response) => {

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { apiRequest, type ApiData, type ApiItem, type ApiList } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
 import { StatusBadge } from "../components/StatusBadge";
+import { EmailVerificationNotice } from "../components/EmailVerificationNotice";
 import { useToast } from "../components/Toast";
 import styles from "../styles/Pages.module.css";
 
@@ -192,6 +193,8 @@ export function DashboardPage() {
             <RefreshCw size={15} aria-hidden="true" /> Perbarui
           </button>
         </header>
+
+        <EmailVerificationNotice emailVerified={user?.emailVerified} variant="dashboard" />
 
         <div className={styles.dashboardMetrics}>
           <DashboardMetric label="Barang hilang" value={summary?.lost ?? 0} tone="red" loading={loading} />

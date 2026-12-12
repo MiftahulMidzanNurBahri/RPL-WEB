@@ -12,6 +12,9 @@ import {
   profileFields,
   registrationSchema,
   loginSchema,
+  emailVerificationConfirmSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   initials
 } from "./schemas.js";
 import { parseInput } from "./validation.js";
@@ -386,4 +389,43 @@ test("[SCH-47] itemQuerySchema accepts valid dateFrom and dateTo filters", () =>
 test("[SCH-48] itemReturnSchema accepts empty body or optional inquiryId", () => {
   assert.deepEqual(parseInput(itemReturnSchema, {}), {});
   assert.equal(parseInput(itemReturnSchema, { inquiryId: "inq-123" }).inquiryId, "inq-123");
+});
+
+test("[SCH-49] emailVerificationConfirmSchema trims token and rejects short strings", () => {
+  const parsed = parseInput(emailVerificationConfirmSchema, { token: "  abc1234567890  " });
+  assert.equal(parsed.token, "abc1234567890");
+  assert.throws(() => parseInput(emailVerificationConfirmSchema, { token: "short" }));
+});
+
+test("[SCH-50] forgotPasswordSchema normalizes valid emails and rejects invalid format", () => {
+  const parsed = parseInput(forgotPasswordSchema, { email: "  User@Student.Pradita.ac.id  " });
+  assert.equal(parsed.email, "user@student.pradita.ac.id");
+  assert.throws(() => parseInput(forgotPasswordSchema, { email: "not-an-email" }));
+});
+
+test("[SCH-51] resetPasswordSchema accepts matching passwords >= 8 chars", () => {
+  const parsed = parseInput(resetPasswordSchema, {
+    token: "validtoken123456",
+    newPassword: "NewPassword123",
+    confirmPassword: "NewPassword123"
+  });
+  assert.equal(parsed.token, "validtoken123456");
+  assert.equal(parsed.newPassword, "NewPassword123");
+});
+
+test("[SCH-52] resetPasswordSchema rejects mismatched passwords or short passwords", () => {
+  assert.throws(() =>
+    parseInput(resetPasswordSchema, {
+      token: "validtoken123456",
+      newPassword: "NewPassword123",
+      confirmPassword: "DifferentPassword"
+    })
+  );
+  assert.throws(() =>
+    parseInput(resetPasswordSchema, {
+      token: "validtoken123456",
+      newPassword: "short",
+      confirmPassword: "short"
+    })
+  );
 });
