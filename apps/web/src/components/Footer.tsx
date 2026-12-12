@@ -45,10 +45,10 @@ export function Footer() {
           <div className={styles.brandCol}>
             <Link to="/" className={styles.brand}>
               <span className={styles.brandBadge} aria-hidden="true"><PackageSearch size={18} /></span>
-              <span>Lost <strong>&amp; Found</strong> Pradita</span>
+              <span>Pradita<strong>Find</strong></span>
             </Link>
             <p>
-              Pusat pelaporan, pencocokan, dan serah terima barang hilang atau temuan bagi sivitas akademika Universitas Pradita.
+              PraditaFind adalah pusat pelaporan, pencocokan, dan serah terima barang hilang atau temuan bagi sivitas akademika Universitas Pradita.
             </p>
             <div className={styles.campusMeta}>
               <span><MapPin size={15} aria-hidden="true" /> Scientia Business Park, Gading Serpong</span>

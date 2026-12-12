@@ -78,15 +78,15 @@ export function Navbar() {
     <header className={styles.header}>
       <div className={styles.topBar}>
         <div className={styles.topInner}>
-          <Link className={styles.brand} to="/" aria-label="Lost And Found Universitas Pradita" onClick={() => setMenuOpen(false)}>
+          <Link className={styles.brand} to="/" aria-label="PraditaFind - Lost &amp; Found Universitas Pradita" onClick={() => setMenuOpen(false)}>
             <span className={styles.brandMark} aria-hidden="true">
               <PackageSearch size={20} strokeWidth={2.2} />
             </span>
             <span className={styles.brandText}>
               <strong>
-                Lost <span>&amp; Found</span>
+                Pradita<span>Find</span>
               </strong>
-              <small>UNIVERSITAS PRADITA</small>
+              <small>LOST &amp; FOUND UNIVERSITAS PRADITA</small>
             </span>
           </Link>
 
