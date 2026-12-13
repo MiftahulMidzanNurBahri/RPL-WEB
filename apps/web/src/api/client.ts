@@ -31,11 +31,19 @@ function csrfToken(): string | undefined {
   return signedValue ? decodeURIComponent(signedValue).split(".")[0] : undefined;
 }
 
+function isPublicCatalogRead(path: string, method: string): boolean {
+  if (method !== "GET") return false;
+  return /^\/api\/(?:dashboard\/summary|items(?:\/[^/?]+)?|health)(?:\?|$)/.test(path);
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const generation = sessionEvents.current();
+  const method = (init.method ?? "GET").toUpperCase();
   const controller = new AbortController();
   const abort = () => controller.abort();
-  const release = sessionEvents.trackRequest(generation, abort);
+  const release = isPublicCatalogRead(path, method)
+    ? () => {}
+    : sessionEvents.trackRequest(generation, abort);
   init.signal?.addEventListener("abort", abort, { once: true });
   if (init.signal?.aborted) abort();
   try {
