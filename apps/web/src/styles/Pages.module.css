@@ -1015,6 +1015,8 @@
 .detailImage {
   position: relative;
   display: grid;
+  width: 100%;
+  max-width: 100%;
   min-height: 360px;
   aspect-ratio: 4 / 3;
   place-items: center;
@@ -1200,11 +1202,12 @@
   gap: 8px;
 }
 
-.shareActions .button {
+.shareActions > * {
   flex: 1 1 auto;
   min-height: 40px;
   padding: 0 12px;
   font-size: 12px;
+  justify-content: center;
 }
 
 .inquiryForm h2 {
@@ -2132,11 +2135,11 @@
   display: inline-flex;
   width: max-content;
   max-width: 100%;
-  min-height: 34px;
+  min-height: 38px;
   align-items: center;
   gap: 6px;
   margin-top: 3px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--color-border);
   border-radius: 2px;
   background: var(--color-parchment);
@@ -2682,9 +2685,54 @@
   .noPhotoPreviewCard {
     grid-template-columns: 1fr;
   }
+  .detailImage {
+    min-height: 220px;
+  }
+  .ownerActions > *,
+  .shareActions > * {
+    flex: 1 1 44%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .dashboardTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+    border-bottom: 0;
+  }
+  .dashboardTabs button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: space-between;
+    padding: 8px 12px;
+    margin-bottom: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+  }
+  .dashboardTabs .tabActive {
+    border-bottom: 3px solid var(--color-accent);
+  }
+  .proofChip {
+    min-height: 42px;
+    padding: 8px 12px;
+  }
   .panelHeading {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: flex-start;
+    gap: 10px 12px;
+  }
+  .panelHeading > div:first-child {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .filterPills {
+    width: 100%;
+  }
+  .filterPills button {
+    flex: 1 1 0;
+    min-height: 40px;
   }
   .statusSegments {
     width: 100%;
@@ -2796,16 +2844,16 @@
 .forgotLink {
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--teal-deep);
+  color: var(--color-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
-  min-height: 28px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
 
 .forgotLink:hover {
-  color: var(--amber-ink);
+  color: var(--color-accent-hover);
 }
 
 .recoverySuccess {
@@ -2816,7 +2864,7 @@
 
 .recoverySuccess p {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   line-height: 1.6;
 }
 
@@ -2824,27 +2872,27 @@
   display: grid;
   gap: 0.65rem;
   padding: 0.95rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1px dashed var(--teal-deep);
-  background: var(--parchment);
-  color: var(--ink);
+  border-radius: 2px;
+  border: 1px dashed var(--color-primary);
+  background: var(--color-parchment);
+  color: var(--color-text-primary);
   font-size: 0.88rem;
 }
 
 .devPreviewBox p {
   margin: 0;
   font-size: 0.84rem;
-  color: var(--muted);
+  color: var(--color-text-secondary);
 }
 
 .verifyCard {
   max-width: 580px;
   margin: 2rem auto;
   padding: clamp(1.5rem, 3vw, 2.5rem);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
+  border-radius: 2px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   display: grid;
   gap: 1rem;
   justify-items: start;
@@ -2859,7 +2907,7 @@
 
 .verifyCard p {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   line-height: 1.65;
 }
 
@@ -2868,7 +2916,7 @@
 .verifyIconPending {
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: 4px;
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
@@ -2876,12 +2924,12 @@
 
 .verifyIconOk {
   background: rgb(14 77 69 / 12%);
-  color: var(--teal-deep);
+  color: var(--color-primary);
 }
 
 .verifyIconError {
   background: rgb(180 35 24 / 12%);
-  color: #b42318;
+  color: var(--color-error);
 }
 
 .verifyIconPending {
@@ -2898,7 +2946,7 @@
 }
 
 .verifyStatusOk {
-  color: var(--teal-deep);
+  color: var(--color-primary);
 }
 
 .verifyStatusPending {
@@ -2919,28 +2967,29 @@
   gap: 1rem 1.5rem;
   padding: 1rem 1.25rem;
   margin-bottom: 1.5rem;
-  border-radius: var(--radius-lg);
+  border-radius: 2px;
   border: 1px solid rgb(243 174 30 / 45%);
-  background: var(--parchment);
+  background: var(--color-parchment);
 }
 
 .verifyBannerContent {
   display: flex;
   align-items: flex-start;
   gap: 0.9rem;
-  flex: 1 1 320px;
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
 .verifyBannerContent strong {
   display: block;
   font-size: 0.98rem;
-  color: var(--ink);
+  color: var(--color-text-primary);
 }
 
 .verifyBannerContent p {
   margin: 0.25rem 0 0;
   font-size: 0.88rem;
-  color: var(--muted);
+  color: var(--color-text-secondary);
   line-height: 1.5;
 }
 
@@ -2955,20 +3004,20 @@
   margin: 0.35rem 0 0;
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--teal-deep);
+  color: var(--color-primary);
 }
 
 .verifyFeedbackErr {
   margin: 0.35rem 0 0;
   font-size: 0.84rem;
   font-weight: 600;
-  color: #b42318;
+  color: var(--color-error);
 }
 
 :global([data-theme="dark"]) .forgotLink,
 :global([data-theme="dark"]) .verifyStatusOk,
 :global([data-theme="dark"]) .verifyFeedbackOk {
-  color: var(--amber);
+  color: var(--color-accent);
 }
 
 :global([data-theme="dark"]) .verifyStatusPending {
@@ -2977,7 +3026,7 @@
 
 :global([data-theme="dark"]) .verifyIconOk {
   background: rgb(245 183 49 / 16%);
-  color: var(--amber);
+  color: var(--color-accent);
 }
 
 :global([data-theme="dark"]) .verifyIconError,
@@ -2991,12 +3040,12 @@
 
 :global([data-theme="dark"]) .verifyIconPending {
   background: rgb(245 183 49 / 20%);
-  color: var(--amber);
+  color: var(--color-accent);
 }
 
 :global([data-theme="dark"]) .devPreviewBox,
 :global([data-theme="dark"]) .verifyBanner {
-  background: var(--surface-alt);
+  background: var(--color-surface);
   border-color: rgb(245 183 49 / 35%);
 }
 

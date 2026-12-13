@@ -583,7 +583,7 @@ export function ReportPage() {
                           className={selectedPreset === preset.id ? styles.presetSelected : ""}
                           onClick={() => void applyPreset(preset.id)}
                         >
-                          <img src={presetImageUrl(preset)} alt="" loading="lazy" />
+                          <img src={presetImageUrl(preset)} alt="" />
                           <span>{preset.label}</span>
                         </button>
                       ))}

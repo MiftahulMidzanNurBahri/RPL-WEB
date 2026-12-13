@@ -540,6 +540,13 @@
   .zoneNodes {
     grid-template-columns: 1fr;
   }
+  .countTile {
+    padding: 10px 6px;
+  }
+  .countTile small {
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
 }
 
 :global([data-theme="dark"]) .eyebrow,
