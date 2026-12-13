@@ -6,7 +6,7 @@ const MutatingMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const SessionBootstrapPaths = new Set(["/api/auth/login", "/api/auth/register"]);
 
 const VERCEL_PREVIEW_ORIGIN =
-  /^https:\/\/rpl-web-frontend(?:-[a-z0-9-]+)?-miftahul-midzan-nur-bahri\.vercel\.app$/i;
+  /^https:\/\/(?:rpl-web-frontend(?:-[a-z0-9-]+)?-miftahul-midzan-nur-bahri|praditafind(?:-[a-z0-9-]+)?|lnfpradita)\.vercel\.app$/i;
 
 export function isAllowedOrigin(origin: string | undefined): boolean {
   if (!origin) return false;
