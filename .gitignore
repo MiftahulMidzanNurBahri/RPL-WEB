@@ -12,3 +12,4 @@ data/*.db-wal
 uploads/**
 !uploads/.gitkeep
 *.log
+.hyperframes/
