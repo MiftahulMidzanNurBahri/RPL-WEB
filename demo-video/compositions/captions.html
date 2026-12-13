@@ -1,0 +1,291 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .cap-group {
+      position: absolute;
+      left: 192px;
+      right: 192px;
+      bottom: 44px;
+      text-align: center;
+      visibility: hidden;
+      opacity: 0;
+      overflow: visible;
+      font-family: 'Inter', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      background: rgba(11, 26, 23, 0.90);
+      border: 1.5px solid rgba(243, 174, 30, 0.55);
+      border-radius: 14px;
+      padding: 14px 30px;
+      width: fit-content;
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+  </style>
+
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap-1" class="cap-group">Sering barang tertinggal di kampus</div>
+    <div id="cap-2" class="cap-group">hanya berakhir di grup chat yang cepat tenggelam?</div>
+    <div id="cap-3" class="cap-group">Kenalkan PraditaFind, platform Lost</div>
+    <div id="cap-4" class="cap-group">and Found resmi Universitas Pradita</div>
+    <div id="cap-5" class="cap-group">untuk melapor, mencari, dan mengembalikan</div>
+    <div id="cap-6" class="cap-group">barang secara terpusat dan terverifikasi.</div>
+    <div id="cap-7" class="cap-group">Di halaman Beranda, tersedia Peta Zona</div>
+    <div id="cap-8" class="cap-group">Kampus Interaktif yang memetakan tujuh</div>
+    <div id="cap-9" class="cap-group">area gedung Pradita.</div>
+    <div id="cap-10" class="cap-group">Klik zona seperti Perpustakaan atau</div>
+    <div id="cap-11" class="cap-group">Student Lounge untuk melihat jumlah</div>
+    <div id="cap-12" class="cap-group">laporan aktif, titik serah terima resmi,</div>
+    <div id="cap-13" class="cap-group">dan akses cepat melapor.</div>
+    <div id="cap-14" class="cap-group">Pada menu Cari Barang, pengguna dapat</div>
+    <div id="cap-15" class="cap-group">mencari nama atau lokasi barang secara</div>
+    <div id="cap-16" class="cap-group">langsung, lalu menyaring berdasarkan</div>
+    <div id="cap-17" class="cap-group">status Hilang, Ditemukan, atau Dikembalikan,</div>
+    <div id="cap-18" class="cap-group">kategori barang, zona kampus, hingga</div>
+    <div id="cap-19" class="cap-group">rentang tanggal kejadian.</div>
+    <div id="cap-20" class="cap-group">Untuk membuat laporan baru, pilih Saya</div>
+    <div id="cap-21" class="cap-group">Kehilangan atau Saya Menemukan.</div>
+    <div id="cap-22" class="cap-group">Jika tidak punya foto saat kehilangan,</div>
+    <div id="cap-23" class="cap-group">aktifkan opsi Tanpa Foto lalu isi</div>
+    <div id="cap-24" class="cap-group">bukti ciri khusus rahasia.</div>
+    <div id="cap-25" class="cap-group">Sistem juga otomatis menolak input</div>
+    <div id="cap-26" class="cap-group">tidak valid, seperti jam penyerahan</div>
+    <div id="cap-27" class="cap-group">di luar operasional kampus.</div>
+    <div id="cap-28" class="cap-group">Di halaman Detail Barang, kontak pribadi</div>
+    <div id="cap-29" class="cap-group">pelapor dan ciri rahasia tetap terlindungi.</div>
+    <div id="cap-30" class="cap-group">Pengguna bisa menyalin tautan, membagikan</div>
+    <div id="cap-31" class="cap-group">laporan ke WhatsApp, mencetak poster</div>
+    <div id="cap-32" class="cap-group">siap tempel, atau mengirim pesan klaim</div>
+    <div id="cap-33" class="cap-group">langsung ke pemilik laporan.</div>
+    <div id="cap-34" class="cap-group">Setelah masuk di Dashboard Saya, Match</div>
+    <div id="cap-35" class="cap-group">Engine otomatis menampilkan rekomendasi</div>
+    <div id="cap-36" class="cap-group">barang cocok beserta skor dan alasannya.</div>
+    <div id="cap-37" class="cap-group">Di tab Pesan, pelapor membalas klaim</div>
+    <div id="cap-38" class="cap-group">dua arah, lalu menekan Setujui dan</div>
+    <div id="cap-39" class="cap-group">Kembalikan agar status barang selesai secara atomik.</div>
+    <div id="cap-40" class="cap-group">Untuk keamanan akun sivitas, PraditaFind</div>
+    <div id="cap-41" class="cap-group">mendukung verifikasi email institusi,</div>
+    <div id="cap-42" class="cap-group">fitur Lupa Kata Sandi melalui tautan</div>
+    <div id="cap-43" class="cap-group">aman, pengelolaan profil pribadi, serta</div>
+    <div id="cap-44" class="cap-group">Mode Terang dan Mode Gelap yang</div>
+    <div id="cap-45" class="cap-group">responsif di desktop maupun ponsel.</div>
+    <div id="cap-46" class="cap-group">Semua laporan terhubung ke database</div>
+    <div id="cap-47" class="cap-group">kampus dan terarsip otomatis setelah</div>
+    <div id="cap-48" class="cap-group">empat belas hari.</div>
+    <div id="cap-49" class="cap-group">Coba langsung PraditaFind sekarang</div>
+    <div id="cap-50" class="cap-group">di praditafind dot vercel dot app.</div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#cap-1", { visibility: "visible", opacity: 0 }, 0.4);
+    tl.to("#cap-1", { opacity: 1, duration: 0.10, ease: "power2.out" }, 0.4);
+    tl.to("#cap-1", { opacity: 0, duration: 0.10, ease: "power2.in" }, 1.881);
+    tl.set("#cap-1", { opacity: 0, visibility: "hidden" }, 1.981);
+    tl.set("#cap-2", { visibility: "visible", opacity: 0 }, 2.021);
+    tl.to("#cap-2", { opacity: 1, duration: 0.10, ease: "power2.out" }, 2.021);
+    tl.to("#cap-2", { opacity: 0, duration: 0.10, ease: "power2.in" }, 4.166);
+    tl.set("#cap-2", { opacity: 0, visibility: "hidden" }, 4.266);
+    tl.set("#cap-3", { visibility: "visible", opacity: 0 }, 4.306);
+    tl.to("#cap-3", { opacity: 1, duration: 0.10, ease: "power2.out" }, 4.306);
+    tl.to("#cap-3", { opacity: 0, duration: 0.10, ease: "power2.in" }, 6.183);
+    tl.set("#cap-3", { opacity: 0, visibility: "hidden" }, 6.283);
+    tl.set("#cap-4", { visibility: "visible", opacity: 0 }, 6.323);
+    tl.to("#cap-4", { opacity: 1, duration: 0.10, ease: "power2.out" }, 6.323);
+    tl.to("#cap-4", { opacity: 0, duration: 0.10, ease: "power2.in" }, 8.2);
+    tl.set("#cap-4", { opacity: 0, visibility: "hidden" }, 8.3);
+    tl.set("#cap-5", { visibility: "visible", opacity: 0 }, 8.34);
+    tl.to("#cap-5", { opacity: 1, duration: 0.10, ease: "power2.out" }, 8.34);
+    tl.to("#cap-5", { opacity: 0, duration: 0.10, ease: "power2.in" }, 10.563);
+    tl.set("#cap-5", { opacity: 0, visibility: "hidden" }, 10.663);
+    tl.set("#cap-6", { visibility: "visible", opacity: 0 }, 10.703);
+    tl.to("#cap-6", { opacity: 1, duration: 0.10, ease: "power2.out" }, 10.703);
+    tl.to("#cap-6", { opacity: 0, duration: 0.10, ease: "power2.in" }, 12.966);
+    tl.set("#cap-6", { opacity: 0, visibility: "hidden" }, 13.066);
+    tl.set("#cap-7", { visibility: "visible", opacity: 0 }, 14.4);
+    tl.to("#cap-7", { opacity: 1, duration: 0.10, ease: "power2.out" }, 14.4);
+    tl.to("#cap-7", { opacity: 0, duration: 0.10, ease: "power2.in" }, 16.467);
+    tl.set("#cap-7", { opacity: 0, visibility: "hidden" }, 16.567);
+    tl.set("#cap-8", { visibility: "visible", opacity: 0 }, 16.607);
+    tl.to("#cap-8", { opacity: 1, duration: 0.10, ease: "power2.out" }, 16.607);
+    tl.to("#cap-8", { opacity: 0, duration: 0.10, ease: "power2.in" }, 18.674);
+    tl.set("#cap-8", { opacity: 0, visibility: "hidden" }, 18.774);
+    tl.set("#cap-9", { visibility: "visible", opacity: 0 }, 18.814);
+    tl.to("#cap-9", { opacity: 1, duration: 0.10, ease: "power2.out" }, 18.814);
+    tl.to("#cap-9", { opacity: 0, duration: 0.10, ease: "power2.in" }, 19.785);
+    tl.set("#cap-9", { opacity: 0, visibility: "hidden" }, 19.885);
+    tl.set("#cap-10", { visibility: "visible", opacity: 0 }, 19.925);
+    tl.to("#cap-10", { opacity: 1, duration: 0.10, ease: "power2.out" }, 19.925);
+    tl.to("#cap-10", { opacity: 0, duration: 0.10, ease: "power2.in" }, 21.711);
+    tl.set("#cap-10", { opacity: 0, visibility: "hidden" }, 21.811);
+    tl.set("#cap-11", { visibility: "visible", opacity: 0 }, 21.851);
+    tl.to("#cap-11", { opacity: 1, duration: 0.10, ease: "power2.out" }, 21.851);
+    tl.to("#cap-11", { opacity: 0, duration: 0.10, ease: "power2.in" }, 23.636);
+    tl.set("#cap-11", { opacity: 0, visibility: "hidden" }, 23.736);
+    tl.set("#cap-12", { visibility: "visible", opacity: 0 }, 23.776);
+    tl.to("#cap-12", { opacity: 1, duration: 0.10, ease: "power2.out" }, 23.776);
+    tl.to("#cap-12", { opacity: 0, duration: 0.10, ease: "power2.in" }, 25.837);
+    tl.set("#cap-12", { opacity: 0, visibility: "hidden" }, 25.937);
+    tl.set("#cap-13", { visibility: "visible", opacity: 0 }, 25.977);
+    tl.to("#cap-13", { opacity: 1, duration: 0.10, ease: "power2.out" }, 25.977);
+    tl.to("#cap-13", { opacity: 0, duration: 0.10, ease: "power2.in" }, 27.197);
+    tl.set("#cap-13", { opacity: 0, visibility: "hidden" }, 27.297);
+    tl.set("#cap-14", { visibility: "visible", opacity: 0 }, 28.6);
+    tl.to("#cap-14", { opacity: 1, duration: 0.10, ease: "power2.out" }, 28.6);
+    tl.to("#cap-14", { opacity: 0, duration: 0.10, ease: "power2.in" }, 30.604);
+    tl.set("#cap-14", { opacity: 0, visibility: "hidden" }, 30.704);
+    tl.set("#cap-15", { visibility: "visible", opacity: 0 }, 30.744);
+    tl.to("#cap-15", { opacity: 1, duration: 0.10, ease: "power2.out" }, 30.744);
+    tl.to("#cap-15", { opacity: 0, duration: 0.10, ease: "power2.in" }, 32.807);
+    tl.set("#cap-15", { opacity: 0, visibility: "hidden" }, 32.907);
+    tl.set("#cap-16", { visibility: "visible", opacity: 0 }, 32.947);
+    tl.to("#cap-16", { opacity: 1, duration: 0.10, ease: "power2.out" }, 32.947);
+    tl.to("#cap-16", { opacity: 0, duration: 0.10, ease: "power2.in" }, 34.893);
+    tl.set("#cap-16", { opacity: 0, visibility: "hidden" }, 34.993);
+    tl.set("#cap-17", { visibility: "visible", opacity: 0 }, 35.033);
+    tl.to("#cap-17", { opacity: 1, duration: 0.10, ease: "power2.out" }, 35.033);
+    tl.to("#cap-17", { opacity: 0, duration: 0.10, ease: "power2.in" }, 37.444);
+    tl.set("#cap-17", { opacity: 0, visibility: "hidden" }, 37.544);
+    tl.set("#cap-18", { visibility: "visible", opacity: 0 }, 37.584);
+    tl.to("#cap-18", { opacity: 1, duration: 0.10, ease: "power2.out" }, 37.584);
+    tl.to("#cap-18", { opacity: 0, duration: 0.10, ease: "power2.in" }, 39.53);
+    tl.set("#cap-18", { opacity: 0, visibility: "hidden" }, 39.63);
+    tl.set("#cap-19", { visibility: "visible", opacity: 0 }, 39.67);
+    tl.to("#cap-19", { opacity: 1, duration: 0.10, ease: "power2.out" }, 39.67);
+    tl.to("#cap-19", { opacity: 0, duration: 0.10, ease: "power2.in" }, 41.019);
+    tl.set("#cap-19", { opacity: 0, visibility: "hidden" }, 41.119);
+    tl.set("#cap-20", { visibility: "visible", opacity: 0 }, 42.4);
+    tl.to("#cap-20", { opacity: 1, duration: 0.10, ease: "power2.out" }, 42.4);
+    tl.to("#cap-20", { opacity: 0, duration: 0.10, ease: "power2.in" }, 44.648);
+    tl.set("#cap-20", { opacity: 0, visibility: "hidden" }, 44.748);
+    tl.set("#cap-21", { visibility: "visible", opacity: 0 }, 44.788);
+    tl.to("#cap-21", { opacity: 1, duration: 0.10, ease: "power2.out" }, 44.788);
+    tl.to("#cap-21", { opacity: 0, duration: 0.10, ease: "power2.in" }, 46.546);
+    tl.set("#cap-21", { opacity: 0, visibility: "hidden" }, 46.646);
+    tl.set("#cap-22", { visibility: "visible", opacity: 0 }, 46.686);
+    tl.to("#cap-22", { opacity: 1, duration: 0.10, ease: "power2.out" }, 46.686);
+    tl.to("#cap-22", { opacity: 0, duration: 0.10, ease: "power2.in" }, 48.795);
+    tl.set("#cap-22", { opacity: 0, visibility: "hidden" }, 48.895);
+    tl.set("#cap-23", { visibility: "visible", opacity: 0 }, 48.935);
+    tl.to("#cap-23", { opacity: 1, duration: 0.10, ease: "power2.out" }, 48.935);
+    tl.to("#cap-23", { opacity: 0, duration: 0.10, ease: "power2.in" }, 50.748);
+    tl.set("#cap-23", { opacity: 0, visibility: "hidden" }, 50.848);
+    tl.set("#cap-24", { visibility: "visible", opacity: 0 }, 50.888);
+    tl.to("#cap-24", { opacity: 1, duration: 0.10, ease: "power2.out" }, 50.888);
+    tl.to("#cap-24", { opacity: 0, duration: 0.10, ease: "power2.in" }, 52.287);
+    tl.set("#cap-24", { opacity: 0, visibility: "hidden" }, 52.387);
+    tl.set("#cap-25", { visibility: "visible", opacity: 0 }, 52.427);
+    tl.to("#cap-25", { opacity: 1, duration: 0.10, ease: "power2.out" }, 52.427);
+    tl.to("#cap-25", { opacity: 0, duration: 0.10, ease: "power2.in" }, 54.226);
+    tl.set("#cap-25", { opacity: 0, visibility: "hidden" }, 54.326);
+    tl.set("#cap-26", { visibility: "visible", opacity: 0 }, 54.366);
+    tl.to("#cap-26", { opacity: 1, duration: 0.10, ease: "power2.out" }, 54.366);
+    tl.to("#cap-26", { opacity: 0, duration: 0.10, ease: "power2.in" }, 56.221);
+    tl.set("#cap-26", { opacity: 0, visibility: "hidden" }, 56.321);
+    tl.set("#cap-27", { visibility: "visible", opacity: 0 }, 56.361);
+    tl.to("#cap-27", { opacity: 1, duration: 0.10, ease: "power2.out" }, 56.361);
+    tl.to("#cap-27", { opacity: 0, duration: 0.10, ease: "power2.in" }, 57.801);
+    tl.set("#cap-27", { opacity: 0, visibility: "hidden" }, 57.901);
+    tl.set("#cap-28", { visibility: "visible", opacity: 0 }, 59.2);
+    tl.to("#cap-28", { opacity: 1, duration: 0.10, ease: "power2.out" }, 59.2);
+    tl.to("#cap-28", { opacity: 0, duration: 0.10, ease: "power2.in" }, 61.396);
+    tl.set("#cap-28", { opacity: 0, visibility: "hidden" }, 61.496);
+    tl.set("#cap-29", { visibility: "visible", opacity: 0 }, 61.536);
+    tl.to("#cap-29", { opacity: 1, duration: 0.10, ease: "power2.out" }, 61.536);
+    tl.to("#cap-29", { opacity: 0, duration: 0.10, ease: "power2.in" }, 63.857);
+    tl.set("#cap-29", { opacity: 0, visibility: "hidden" }, 63.957);
+    tl.set("#cap-30", { visibility: "visible", opacity: 0 }, 63.997);
+    tl.to("#cap-30", { opacity: 1, duration: 0.10, ease: "power2.out" }, 63.997);
+    tl.to("#cap-30", { opacity: 0, duration: 0.10, ease: "power2.in" }, 66.04);
+    tl.set("#cap-30", { opacity: 0, visibility: "hidden" }, 66.14);
+    tl.set("#cap-31", { visibility: "visible", opacity: 0 }, 66.18);
+    tl.to("#cap-31", { opacity: 1, duration: 0.10, ease: "power2.out" }, 66.18);
+    tl.to("#cap-31", { opacity: 0, duration: 0.10, ease: "power2.in" }, 67.957);
+    tl.set("#cap-31", { opacity: 0, visibility: "hidden" }, 68.057);
+    tl.set("#cap-32", { visibility: "visible", opacity: 0 }, 68.097);
+    tl.to("#cap-32", { opacity: 1, duration: 0.10, ease: "power2.out" }, 68.097);
+    tl.to("#cap-32", { opacity: 0, duration: 0.10, ease: "power2.in" }, 69.98);
+    tl.set("#cap-32", { opacity: 0, visibility: "hidden" }, 70.08);
+    tl.set("#cap-33", { visibility: "visible", opacity: 0 }, 70.12);
+    tl.to("#cap-33", { opacity: 1, duration: 0.10, ease: "power2.out" }, 70.12);
+    tl.to("#cap-33", { opacity: 0, duration: 0.10, ease: "power2.in" }, 71.511);
+    tl.set("#cap-33", { opacity: 0, visibility: "hidden" }, 71.611);
+    tl.set("#cap-34", { visibility: "visible", opacity: 0 }, 73.0);
+    tl.to("#cap-34", { opacity: 1, duration: 0.10, ease: "power2.out" }, 73.0);
+    tl.to("#cap-34", { opacity: 0, duration: 0.10, ease: "power2.in" }, 74.949);
+    tl.set("#cap-34", { opacity: 0, visibility: "hidden" }, 75.049);
+    tl.set("#cap-35", { visibility: "visible", opacity: 0 }, 75.089);
+    tl.to("#cap-35", { opacity: 1, duration: 0.10, ease: "power2.out" }, 75.089);
+    tl.to("#cap-35", { opacity: 0, duration: 0.10, ease: "power2.in" }, 77.092);
+    tl.set("#cap-35", { opacity: 0, visibility: "hidden" }, 77.192);
+    tl.set("#cap-36", { visibility: "visible", opacity: 0 }, 77.232);
+    tl.to("#cap-36", { opacity: 1, duration: 0.10, ease: "power2.out" }, 77.232);
+    tl.to("#cap-36", { opacity: 0, duration: 0.10, ease: "power2.in" }, 79.241);
+    tl.set("#cap-36", { opacity: 0, visibility: "hidden" }, 79.341);
+    tl.set("#cap-37", { visibility: "visible", opacity: 0 }, 79.381);
+    tl.to("#cap-37", { opacity: 1, duration: 0.10, ease: "power2.out" }, 79.381);
+    tl.to("#cap-37", { opacity: 0, duration: 0.10, ease: "power2.in" }, 81.28);
+    tl.set("#cap-37", { opacity: 0, visibility: "hidden" }, 81.38);
+    tl.set("#cap-38", { visibility: "visible", opacity: 0 }, 81.42);
+    tl.to("#cap-38", { opacity: 1, duration: 0.10, ease: "power2.out" }, 81.42);
+    tl.to("#cap-38", { opacity: 0, duration: 0.10, ease: "power2.in" }, 83.206);
+    tl.set("#cap-38", { opacity: 0, visibility: "hidden" }, 83.306);
+    tl.set("#cap-39", { visibility: "visible", opacity: 0 }, 83.346);
+    tl.to("#cap-39", { opacity: 1, duration: 0.10, ease: "power2.out" }, 83.346);
+    tl.to("#cap-39", { opacity: 0, duration: 0.10, ease: "power2.in" }, 86.191);
+    tl.set("#cap-39", { opacity: 0, visibility: "hidden" }, 86.291);
+    tl.set("#cap-40", { visibility: "visible", opacity: 0 }, 87.6);
+    tl.to("#cap-40", { opacity: 1, duration: 0.10, ease: "power2.out" }, 87.6);
+    tl.to("#cap-40", { opacity: 0, duration: 0.10, ease: "power2.in" }, 89.645);
+    tl.set("#cap-40", { opacity: 0, visibility: "hidden" }, 89.745);
+    tl.set("#cap-41", { visibility: "visible", opacity: 0 }, 89.785);
+    tl.to("#cap-41", { opacity: 1, duration: 0.10, ease: "power2.out" }, 89.785);
+    tl.to("#cap-41", { opacity: 0, duration: 0.10, ease: "power2.in" }, 91.665);
+    tl.set("#cap-41", { opacity: 0, visibility: "hidden" }, 91.765);
+    tl.set("#cap-42", { visibility: "visible", opacity: 0 }, 91.805);
+    tl.to("#cap-42", { opacity: 1, duration: 0.10, ease: "power2.out" }, 91.805);
+    tl.to("#cap-42", { opacity: 0, duration: 0.10, ease: "power2.in" }, 93.631);
+    tl.set("#cap-42", { opacity: 0, visibility: "hidden" }, 93.731);
+    tl.set("#cap-43", { visibility: "visible", opacity: 0 }, 93.771);
+    tl.to("#cap-43", { opacity: 1, duration: 0.10, ease: "power2.out" }, 93.771);
+    tl.to("#cap-43", { opacity: 0, duration: 0.10, ease: "power2.in" }, 95.761);
+    tl.set("#cap-43", { opacity: 0, visibility: "hidden" }, 95.861);
+    tl.set("#cap-44", { visibility: "visible", opacity: 0 }, 95.901);
+    tl.to("#cap-44", { opacity: 1, duration: 0.10, ease: "power2.out" }, 95.901);
+    tl.to("#cap-44", { opacity: 0, duration: 0.10, ease: "power2.in" }, 97.454);
+    tl.set("#cap-44", { opacity: 0, visibility: "hidden" }, 97.554);
+    tl.set("#cap-45", { visibility: "visible", opacity: 0 }, 97.594);
+    tl.to("#cap-45", { opacity: 1, duration: 0.10, ease: "power2.out" }, 97.594);
+    tl.to("#cap-45", { opacity: 0, duration: 0.10, ease: "power2.in" }, 99.406);
+    tl.set("#cap-45", { opacity: 0, visibility: "hidden" }, 99.506);
+    tl.set("#cap-46", { visibility: "visible", opacity: 0 }, 100.8);
+    tl.to("#cap-46", { opacity: 1, duration: 0.10, ease: "power2.out" }, 100.8);
+    tl.to("#cap-46", { opacity: 0, duration: 0.10, ease: "power2.in" }, 102.593);
+    tl.set("#cap-46", { opacity: 0, visibility: "hidden" }, 102.693);
+    tl.set("#cap-47", { visibility: "visible", opacity: 0 }, 102.733);
+    tl.to("#cap-47", { opacity: 1, duration: 0.10, ease: "power2.out" }, 102.733);
+    tl.to("#cap-47", { opacity: 0, duration: 0.10, ease: "power2.in" }, 104.58);
+    tl.set("#cap-47", { opacity: 0, visibility: "hidden" }, 104.68);
+    tl.set("#cap-48", { visibility: "visible", opacity: 0 }, 104.72);
+    tl.to("#cap-48", { opacity: 1, duration: 0.10, ease: "power2.out" }, 104.72);
+    tl.to("#cap-48", { opacity: 0, duration: 0.10, ease: "power2.in" }, 105.469);
+    tl.set("#cap-48", { opacity: 0, visibility: "hidden" }, 105.569);
+    tl.set("#cap-49", { visibility: "visible", opacity: 0 }, 105.609);
+    tl.to("#cap-49", { opacity: 1, duration: 0.10, ease: "power2.out" }, 105.609);
+    tl.to("#cap-49", { opacity: 0, duration: 0.10, ease: "power2.in" }, 107.5);
+    tl.set("#cap-49", { opacity: 0, visibility: "hidden" }, 107.6);
+    tl.set("#cap-50", { visibility: "visible", opacity: 0 }, 107.64);
+    tl.to("#cap-50", { opacity: 1, duration: 0.10, ease: "power2.out" }, 107.64);
+    tl.to("#cap-50", { opacity: 0, duration: 0.10, ease: "power2.in" }, 109.571);
+    tl.set("#cap-50", { opacity: 0, visibility: "hidden" }, 109.671);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

@@ -1,0 +1,211 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0E4D45;
+      font-family: 'Inter', sans-serif;
+      color: #FFFFFF;
+      overflow: hidden;
+    }
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 24%, rgba(243, 174, 30, 0.14), transparent 44%),
+        radial-gradient(circle at 86% 80%, rgba(250, 244, 234, 0.08), transparent 46%);
+    }
+    #intro-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 140px;
+    }
+    .eyebrow-pill {
+      display: inline-block;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: #0B1A17;
+      border: 2px solid #F3AE1E;
+      color: #F3AE1E;
+      font-weight: 700;
+      font-size: 29px;
+      letter-spacing: 0.08em;
+      margin-bottom: 28px;
+    }
+    .hero-brand {
+      font-family: 'Outfit', sans-serif;
+      font-size: 112px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+    .hero-brand span {
+      color: #F3AE1E;
+    }
+    .hero-sub {
+      font-size: 36px;
+      font-weight: 500;
+      color: #FAF4EA;
+      max-width: 1180px;
+      line-height: 1.4;
+    }
+    #demo-split {
+      position: absolute;
+      inset: 0;
+      padding: 54px 72px 150px;
+      display: flex;
+      gap: 44px;
+      align-items: center;
+      opacity: 0;
+    }
+    .side-col {
+      width: 440px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .chapter-pill {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: #F3AE1E;
+      color: #0B1A17;
+      font-weight: 800;
+      font-size: 29px;
+    }
+    .side-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #FFFFFF;
+    }
+    .callout-card {
+      background: #0B1A17;
+      border: 1.5px solid rgba(243, 174, 30, 0.35);
+      border-left: 6px solid #F3AE1E;
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+    .callout-card strong {
+      display: block;
+      font-size: 29px;
+      color: #F3AE1E;
+      margin-bottom: 6px;
+    }
+    .callout-card p {
+      font-size: 29px;
+      color: #FAF4EA;
+      line-height: 1.35;
+    }
+    .browser-stage {
+      flex: 1;
+      height: 782px;
+      display: flex;
+      flex-direction: column;
+      background: #132622;
+      border: 2px solid #F3AE1E;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+    .browser-chrome {
+      height: 52px;
+      background: #0B1A17;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      border-bottom: 1px solid rgba(250, 244, 234, 0.14);
+    }
+    .dots {
+      display: flex;
+      gap: 10px;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #F3AE1E;
+    }
+    .url-bar {
+      font-size: 29px;
+      color: #FAF4EA;
+      font-weight: 600;
+    }
+    .video-box {
+      position: relative;
+      flex: 1;
+      background: #FAF4EA;
+      overflow: hidden;
+    }
+    .video-box video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s01-intro" data-width="1920" data-height="1080">
+    <div class="bg-grid"></div>
+
+    <div id="intro-stage">
+      <div id="intro-pill" class="eyebrow-pill">DEMO LENGKAP APLIKASI &amp; FITUR</div>
+      <h1 id="intro-title" class="hero-brand">Pradita<span>Find</span></h1>
+      <p id="intro-sub" class="hero-sub">Platform Lost &amp; Found Terpadu Universitas Pradita</p>
+    </div>
+
+    <div id="demo-split">
+      <div class="side-col">
+        <div class="chapter-pill">01 / 08  |  PENGENALAN</div>
+        <h2 class="side-title">Beranda &amp; Ringkasan Kampus</h2>
+        <div id="c1-box1" class="callout-card">
+          <strong>Masalah Kampus</strong>
+          <p>Info barang di grup chat mudah tenggelam & tanpa verifikasi.</p>
+        </div>
+        <div id="c1-box2" class="callout-card">
+          <strong>Satu Pintu Resmi</strong>
+          <p>Pelaporan hilang & temuan terpusat untuk civitas Pradita.</p>
+        </div>
+        <div id="c1-box3" class="callout-card">
+          <strong>Statistik Langsung</strong>
+          <p>Pantau laporan aktif & riwayat barang kembali real-time.</p>
+        </div>
+      </div>
+
+      <div class="browser-stage">
+        <div class="browser-chrome">
+          <div class="dots"><span class="dot"></span><span class="dot" style="opacity:0.65"></span><span class="dot" style="opacity:0.35"></span></div>
+          <div class="url-bar" data-layout-ignore>https://praditafind.vercel.app/</div>
+        </div>
+        <div class="video-box">
+          <video id="vid-s01" class="clip" src="assets/video/clip_s01_hero.mp4" data-start="3.5" data-duration="10.5" data-track-index="1" muted playsinline></video>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#intro-title", { scale: 0.985 }, { scale: 1, duration: 0.45, ease: "power2.out" }, 0);
+
+    // Transition cleanly to live screen recording at 3.5s (intro stays visible >= 3.5s so thumbnail & read floors pass cleanly)
+    tl.to("#intro-stage", { opacity: 0, duration: 0.3, ease: "power2.in" }, 3.5);
+    tl.fromTo("#demo-split", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.6);
+    tl.fromTo("#c1-box1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 3.8);
+    tl.fromTo("#c1-box2", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 5.4);
+    tl.fromTo("#c1-box3", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 8.8);
+    window.__timelines["s01-intro"] = tl;
+  </script>
+</template>
