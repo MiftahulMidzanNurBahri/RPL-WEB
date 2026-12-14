@@ -17,6 +17,7 @@ import {
 import { apiRequest, type ApiData } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
 import { useToast } from "./Toast";
+import { INQUIRIES_UPDATED_EVENT } from "./FloatingInbox";
 import { useTheme } from "../theme/ThemeContext";
 import styles from "../styles/Navbar.module.css";
 
@@ -24,7 +25,7 @@ const links = [
   { to: "/", label: "Beranda", end: true },
   { to: "/items", label: "Cari Barang", end: false },
   { to: "/report", label: "Buat Laporan", end: false },
-  { to: "/dashboard", label: "Dashboard", end: false }
+  { to: "/dashboard", label: "Dashboard Saya", end: false }
 ];
 
 export function Navbar() {
@@ -41,17 +42,23 @@ export function Navbar() {
       return;
     }
     let active = true;
-    apiRequest<ApiData<{ matchCount?: number; pendingInquiries?: number }>>("/api/dashboard/me")
-      .then((res) => {
-        if (!active) return;
-        const count = (res.data.pendingInquiries ?? 0) + (res.data.matchCount ?? 0);
-        setAttentionCount(count);
-      })
-      .catch(() => {
-        if (active) setAttentionCount(0);
-      });
+    const refreshAttention = () => {
+      apiRequest<ApiData<{ matchCount?: number; pendingInquiries?: number }>>("/api/dashboard/me")
+        .then((res) => {
+          if (!active) return;
+          const count = (res.data.pendingInquiries ?? 0) + (res.data.matchCount ?? 0);
+          setAttentionCount(count);
+        })
+        .catch(() => {
+          if (active) setAttentionCount(0);
+        });
+    };
+
+    refreshAttention();
+    window.addEventListener(INQUIRIES_UPDATED_EVENT, refreshAttention);
     return () => {
       active = false;
+      window.removeEventListener(INQUIRIES_UPDATED_EVENT, refreshAttention);
     };
   }, [user, location.pathname]);
 
@@ -206,8 +213,8 @@ export function Navbar() {
                 <Link
                   className={styles.squareAction}
                   to="/dashboard"
-                  title="Buka dashboard"
-                  aria-label="Buka dashboard"
+                  title="Buka Dashboard Saya"
+                  aria-label="Buka Dashboard Saya"
                   onClick={() => setMenuOpen(false)}
                 >
                   <LayoutDashboard size={17} aria-hidden="true" />

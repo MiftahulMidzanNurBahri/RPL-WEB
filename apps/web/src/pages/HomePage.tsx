@@ -381,7 +381,7 @@ export function HomePage() {
                   Lapor Barang Temuan
                 </Link>
                 <Link className="button button--teal" to="/dashboard">
-                  Pantau di Dashboard
+                  Pantau di Dashboard Saya
                 </Link>
               </div>
             </div>
@@ -404,7 +404,7 @@ export function HomePage() {
               </p>
               <div className={styles.serviceFeatureMeta}>
                 <Clock3 size={16} aria-hidden="true" />
-                <span>Masa aktif laporan: 14 hari (dapat diperpanjang dari dashboard)</span>
+                <span>Masa aktif laporan: 14 hari (dapat diperpanjang dari Dashboard Saya)</span>
               </div>
             </aside>
 

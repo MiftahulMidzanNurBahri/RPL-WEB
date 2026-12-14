@@ -111,7 +111,7 @@ export function VerifyEmailPage() {
               <p>{message || "Email institusi Universitas Pradita Anda telah aktif dan terverifikasi."}</p>
               <div className={styles.diagonalBannerActions}>
                 <Link className="button button--primary" to="/dashboard">
-                  Buka Dashboard <ArrowRight size={15} aria-hidden="true" />
+                  Buka Dashboard Saya <ArrowRight size={15} aria-hidden="true" />
                 </Link>
                 <Link className="button button--teal" to="/report">
                   Buat Laporan
