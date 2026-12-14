@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
+import { FloatingInbox } from "./components/FloatingInbox";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
 import { ToastProvider } from "./components/Toast";
@@ -40,6 +41,7 @@ function AppShell() {
         </Routes>
       </main>
       <Footer />
+      <FloatingInbox />
     </div>
   );
 }

@@ -163,3 +163,24 @@ export interface ApiItem {
   isMine?: boolean;
   reporter?: { id: string; name: string; avatarInitials: string };
 }
+
+export interface InquiryReplyEntry {
+  id: string;
+  inquiryId: string;
+  message: string;
+  createdAt: string;
+  status?: "pending" | "replied" | "resolved";
+  sender: { id: string; name: string; avatarInitials: string };
+}
+
+export interface InquiryEntry {
+  id: string;
+  kind: "inquiry" | "claim";
+  status: "pending" | "replied" | "resolved";
+  message: string;
+  createdAt: string;
+  item: { id: string; title: string } | null;
+  sender: { id: string; name: string; avatarInitials: string };
+  recipient: { id: string; name: string; avatarInitials: string };
+  replies?: InquiryReplyEntry[];
+}

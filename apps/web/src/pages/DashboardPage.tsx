@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Check, CheckCircle2, Clock3, GitCompareArrows, Inbox, RefreshCw, Send } from "lucide-react";
 import { Link } from "react-router-dom";
-import { apiRequest, type ApiData, type ApiItem, type ApiList } from "../api/client";
+import { apiRequest, type ApiData, type ApiItem, type ApiList, type InquiryEntry, type InquiryReplyEntry } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
 import { StatusBadge } from "../components/StatusBadge";
 import { EmailVerificationNotice } from "../components/EmailVerificationNotice";
+import { INQUIRIES_UPDATED_EVENT } from "../components/FloatingInbox";
 import { useToast } from "../components/Toast";
 import styles from "../styles/Pages.module.css";
 
@@ -22,27 +23,6 @@ interface MatchEntry {
   score: number;
   percentage: number;
   reasons: string[];
-}
-
-interface InquiryReplyEntry {
-  id: string;
-  inquiryId: string;
-  message: string;
-  createdAt: string;
-  status?: "pending" | "replied" | "resolved";
-  sender: { id: string; name: string; avatarInitials: string };
-}
-
-interface InquiryEntry {
-  id: string;
-  kind: "inquiry" | "claim";
-  status: "pending" | "replied" | "resolved";
-  message: string;
-  createdAt: string;
-  item: { id: string; title: string } | null;
-  sender: { id: string; name: string; avatarInitials: string };
-  recipient: { id: string; name: string; avatarInitials: string };
-  replies?: InquiryReplyEntry[];
 }
 
 type DashboardTab = "reports" | "archive" | "matches" | "messages";
@@ -86,6 +66,18 @@ export function DashboardPage() {
       .finally(() => setLoading(false));
   }, [refreshKey, archivePage]);
 
+  useEffect(() => {
+    const onFloatingUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ source?: string }>).detail;
+      if (detail?.source === "dashboard") return;
+      apiRequest<ApiList<InquiryEntry>>("/api/inquiries?page=1&pageSize=50")
+        .then((result) => setInquiries(result.data))
+        .catch(() => {});
+    };
+    window.addEventListener(INQUIRIES_UPDATED_EVENT, onFloatingUpdated);
+    return () => window.removeEventListener(INQUIRIES_UPDATED_EVENT, onFloatingUpdated);
+  }, []);
+
   const renewReport = async (itemId: string) => {
     setRenewingId(itemId);
     try {
@@ -108,6 +100,7 @@ export function DashboardPage() {
       });
       setInquiries((current) => current.map((inquiry) => (inquiry.id === inquiryId ? { ...inquiry, status } : inquiry)));
       showToast(status === "resolved" ? "Pesan ditandai selesai." : "Pesan ditandai telah dibalas.", "success");
+      window.dispatchEvent(new CustomEvent(INQUIRIES_UPDATED_EVENT, { detail: { source: "dashboard" } }));
     } catch (requestError) {
       showToast(requestError instanceof Error ? requestError.message : "Status pesan belum dapat diperbarui.", "error");
     }
@@ -126,6 +119,7 @@ export function DashboardPage() {
       );
       showToast(`Barang ditandai dikembalikan kepada ${inquiry.sender.name}.`, "success");
       setRefreshKey((key) => key + 1);
+      window.dispatchEvent(new CustomEvent(INQUIRIES_UPDATED_EVENT, { detail: { source: "dashboard" } }));
     } catch (requestError) {
       showToast(
         requestError instanceof Error ? requestError.message : "Status pengembalian belum dapat diperbarui.",
@@ -163,6 +157,7 @@ export function DashboardPage() {
       );
       setReplyDrafts((current) => ({ ...current, [inquiryId]: "" }));
       showToast("Balasan terkirim.", "success");
+      window.dispatchEvent(new CustomEvent(INQUIRIES_UPDATED_EVENT, { detail: { source: "dashboard" } }));
     } catch (requestError) {
       showToast(requestError instanceof Error ? requestError.message : "Balasan belum dapat dikirim.", "error");
     } finally {
