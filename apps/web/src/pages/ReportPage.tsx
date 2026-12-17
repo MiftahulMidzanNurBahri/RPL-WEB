@@ -473,18 +473,29 @@ export function ReportPage() {
                 <span>01</span>
                 <div>
                   <h2>Jenis Laporan</h2>
-                  <p>Pilih kondisi yang sesuai.</p>
+                  <p>
+                    {id
+                      ? "Jenis laporan dikunci saat ubah data. Hapus atau buat laporan baru bila konteksnya berbeda."
+                      : "Pilih kondisi yang sesuai."}
+                  </p>
                 </div>
               </div>
-              <div className={styles.reportTypeChoices} role="radiogroup" aria-label="Jenis laporan">
-                {(["lost", "found"] as const).map((type) => (
+              <div
+                className={`${styles.reportTypeChoices} ${id ? styles.reportTypeChoicesSingle : ""}`}
+                role="radiogroup"
+                aria-label="Jenis laporan"
+              >
+                {(id ? ([form.reportType] as const) : (["lost", "found"] as const)).map((type) => (
                   <button
                     key={type}
                     type="button"
                     role="radio"
                     aria-checked={form.reportType === type}
+                    disabled={Boolean(id)}
                     className={form.reportType === type ? styles.reportTypeActive : ""}
-                    onClick={() => update("reportType", type)}
+                    onClick={() => {
+                      if (!id) update("reportType", type);
+                    }}
                   >
                     <span className={styles.radioMark} />
                     <span>

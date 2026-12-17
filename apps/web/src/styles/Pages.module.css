@@ -1538,6 +1538,10 @@
   gap: 10px;
 }
 
+.reportTypeChoicesSingle {
+  grid-template-columns: 1fr;
+}
+
 .reportTypeChoices button {
   display: flex;
   min-height: 68px;

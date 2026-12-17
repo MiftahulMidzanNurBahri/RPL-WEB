@@ -327,6 +327,14 @@ itemsRouter.put(
       );
     }
 
+    if (input.reportType !== existingItem.reportType) {
+      throw new ApiError(
+        409,
+        "REPORT_TYPE_LOCKED",
+        "Jenis laporan (hilang/temuan) tidak dapat diubah setelah diterbitkan. Hapus laporan lama atau buat laporan baru untuk mengganti konteks laporan.",
+      );
+    }
+
     if (
       input.reportType === "found" &&
       !request.file &&
@@ -374,8 +382,8 @@ itemsRouter.put(
           data: {
             title: input.title,
             category: input.category ?? null,
-            reportType: input.reportType,
-            status: input.reportType,
+            reportType: existingItem.reportType,
+            status: existingItem.status,
             description: input.description,
             additionalInfo: input.additionalInfo || null,
             location: input.location ?? null,
