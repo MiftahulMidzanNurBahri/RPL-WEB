@@ -226,7 +226,11 @@ export function ReportPage() {
     try {
       setError("");
       setNoPhotoProof(false);
-      setForm((current) => ({ ...current, title: preset.title, category: preset.category }));
+      setForm((current) => ({
+        ...current,
+        title: current.title.trim() ? current.title : preset.title,
+        category: preset.category
+      }));
       setFile(await presetToFile(preset));
       setSelectedPreset(preset.id);
     } catch {
