@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2, ImagePlus, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, ImagePlus, RotateCcw, ShieldCheck, Upload, X } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { DropOffPoints, ItemCategories, CampusLocations } from "../../../../packages/shared/src/index.js";
 import { apiRequest, type ApiData, type ApiItem } from "../api/client";
+import { useAuth } from "../auth/AuthProvider";
 import { CategoryPlaceholder } from "../components/CategoryPlaceholder";
 import { DemoPresets, presetImageUrl, presetToFile } from "./demoPresets";
+import { clearReportDraft, readReportDraft, saveReportDraft } from "./reportDraft";
 import { useToast } from "../components/Toast";
 import styles from "../styles/Pages.module.css";
 
@@ -91,10 +93,33 @@ function createBlankForm(
   };
 }
 
+function hasMeaningfulInput(
+  data: ReportFormData,
+  noPhoto: boolean,
+  presetId: string | null,
+  prefillTitle = "",
+  prefillLocation = ""
+): boolean {
+  return Boolean(
+    (data.title.trim() && data.title !== prefillTitle) ||
+    data.description.trim() ||
+    data.additionalInfo.trim() ||
+    (data.location.trim() && data.location !== prefillLocation) ||
+    data.dropOffPoint.trim() ||
+    data.incidentTime.trim() ||
+    data.meetUpTime.trim() ||
+    data.category !== ItemCategories[0] ||
+    data.incidentDate !== todayLocalDate() ||
+    noPhoto ||
+    presetId !== null
+  );
+}
+
 export function ReportPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { showToast } = useToast();
   const requestedType = searchParams.get("type") === "found" ? "found" : "lost";
   const requestedTitle = searchParams.get("title") ?? "";
@@ -112,20 +137,90 @@ export function ReportPage() {
   const [loading, setLoading] = useState(Boolean(id));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [restoredPhotoReminder, setRestoredPhotoReminder] = useState<string | null>(null);
+  const [draftInitialized, setDraftInitialized] = useState(false);
+  const [initialEditSnapshot, setInitialEditSnapshot] = useState<string | null>(null);
   const proofFieldRef = useRef<HTMLTextAreaElement>(null);
+  const skipUnloadGuardRef = useRef(false);
 
   useEffect(() => {
+    let active = true;
     if (!id) {
-      setForm(createBlankForm(requestedType, requestedTitle, requestedLocation));
+      skipUnloadGuardRef.current = false;
       setExistingImage(null);
-      setFile(null);
-      setNoPhotoProof(false);
-      setSelectedPreset(null);
+      setInitialEditSnapshot(null);
       setError("");
       setLoading(false);
-      return;
+
+      if (!user?.id) {
+        setForm(createBlankForm(requestedType, requestedTitle, requestedLocation));
+        setFile(null);
+        setNoPhotoProof(false);
+        setSelectedPreset(null);
+        setDraftRestored(false);
+        setRestoredPhotoReminder(null);
+        setDraftInitialized(false);
+        return () => {
+          active = false;
+        };
+      }
+
+      const saved = readReportDraft(user.id);
+      const validCategory = saved && (ItemCategories as readonly string[]).includes(saved.form.category)
+        ? saved.form.category
+        : ItemCategories[0];
+      const restoredForm: ReportFormData | null = saved
+        ? {
+            ...saved.form,
+            title: saved.form.title || requestedTitle,
+            category: validCategory,
+            location: saved.form.location || requestedLocation,
+            incidentDate: saved.form.incidentDate || todayLocalDate()
+          }
+        : null;
+
+      if (saved && restoredForm && hasMeaningfulInput(restoredForm, saved.noPhotoProof, saved.selectedPreset)) {
+        setForm(restoredForm);
+        setNoPhotoProof(restoredForm.reportType === "lost" && saved.noPhotoProof);
+        setSelectedPreset(saved.selectedPreset);
+        setDraftRestored(true);
+        setRestoredPhotoReminder(saved.hadDevicePhotoName);
+        if (saved.selectedPreset) {
+          const preset = DemoPresets.find((candidate) => candidate.id === saved.selectedPreset);
+          if (preset) {
+            void presetToFile(preset)
+              .then((presetFile) => {
+                if (active) setFile(presetFile);
+              })
+              .catch(() => {
+                if (active) setSelectedPreset(null);
+              });
+          } else {
+            setSelectedPreset(null);
+          }
+        } else {
+          setFile(null);
+        }
+      } else {
+        setForm(createBlankForm(requestedType, requestedTitle, requestedLocation));
+        setFile(null);
+        setNoPhotoProof(false);
+        setSelectedPreset(null);
+        setDraftRestored(false);
+        setRestoredPhotoReminder(null);
+      }
+
+      setDraftInitialized(true);
+      return () => {
+        active = false;
+      };
     }
-    let active = true;
+
+    skipUnloadGuardRef.current = false;
+    setDraftInitialized(false);
+    setDraftRestored(false);
+    setRestoredPhotoReminder(null);
     setLoading(true);
     setError("");
     apiRequest<ApiData<ApiItem>>(`/api/items/${encodeURIComponent(id)}`)
@@ -135,7 +230,7 @@ export function ReportPage() {
           setError("Laporan ini tidak dapat diubah oleh akun Anda.");
           return;
         }
-        setForm({
+        const loadedForm: ReportFormData = {
           title: data.title,
           category: data.category ?? ItemCategories[0],
           reportType: data.reportType,
@@ -146,11 +241,14 @@ export function ReportPage() {
           incidentDate: data.incidentDate?.slice(0, 10) ?? todayLocalDate(),
           incidentTime: data.incidentTime ?? "",
           meetUpTime: data.meetUpTime ?? ""
-        });
+        };
+        setForm(loadedForm);
+        setInitialEditSnapshot(JSON.stringify(loadedForm));
         setExistingImage(data.imageUrl);
         setFile(null);
         setNoPhotoProof(data.reportType === "lost" && !data.imageUrl);
         setSelectedPreset(null);
+        setDraftInitialized(true);
       })
       .catch(() => {
         if (active) setError("Laporan tidak ditemukan atau Anda tidak memiliki akses.");
@@ -161,7 +259,39 @@ export function ReportPage() {
     return () => {
       active = false;
     };
-  }, [id, requestedType, requestedTitle, requestedLocation]);
+  }, [id, requestedType, requestedTitle, requestedLocation, user?.id]);
+
+  useEffect(() => {
+    if (id || !draftInitialized || !user?.id || skipUnloadGuardRef.current) return;
+    const hasCustomData = hasMeaningfulInput(form, noPhotoProof, selectedPreset, requestedTitle, requestedLocation);
+    const devicePhotoName = file && !selectedPreset ? file.name : restoredPhotoReminder;
+    if (hasCustomData || file) {
+      saveReportDraft(user.id, {
+        form,
+        noPhotoProof,
+        selectedPreset,
+        hadDevicePhotoName: devicePhotoName ?? null,
+        savedAt: new Date().toISOString()
+      });
+    } else {
+      clearReportDraft(user.id);
+      setRestoredPhotoReminder(null);
+    }
+  }, [id, draftInitialized, user?.id, form, noPhotoProof, selectedPreset, file, restoredPhotoReminder, requestedTitle, requestedLocation]);
+
+  const isDirty = id
+    ? Boolean(initialEditSnapshot && (JSON.stringify(form) !== initialEditSnapshot || Boolean(file)))
+    : hasMeaningfulInput(form, noPhotoProof, selectedPreset, requestedTitle, requestedLocation) || Boolean(file);
+
+  useEffect(() => {
+    if (!isDirty || submitting || skipUnloadGuardRef.current) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isDirty, submitting]);
 
   useEffect(() => {
     if (!file) {
@@ -216,7 +346,10 @@ export function ReportPage() {
     }
     setError("");
     setSelectedPreset(null);
-    if (selectedFile) setNoPhotoProof(false);
+    if (selectedFile) {
+      setNoPhotoProof(false);
+      setRestoredPhotoReminder(null);
+    }
     setFile(selectedFile);
   };
 
@@ -226,6 +359,7 @@ export function ReportPage() {
     try {
       setError("");
       setNoPhotoProof(false);
+      setRestoredPhotoReminder(null);
       setForm((current) => ({
         ...current,
         title: current.title.trim() ? current.title : preset.title,
@@ -236,6 +370,18 @@ export function ReportPage() {
     } catch {
       setError("Preset gambar belum dapat dimuat.");
     }
+  };
+
+  const discardDraft = () => {
+    if (user?.id) clearReportDraft(user.id);
+    setForm(createBlankForm(requestedType, requestedTitle, requestedLocation));
+    setFile(null);
+    setNoPhotoProof(false);
+    setSelectedPreset(null);
+    setDraftRestored(false);
+    setRestoredPhotoReminder(null);
+    setError("");
+    showToast("Draft laporan dikosongkan.", "info");
   };
 
   const submitReport = async (event: FormEvent<HTMLFormElement>) => {
@@ -264,6 +410,8 @@ export function ReportPage() {
         method: id ? "PUT" : "POST",
         body
       });
+      skipUnloadGuardRef.current = true;
+      if (!id && user?.id) clearReportDraft(user.id);
       showToast(id ? "Laporan berhasil diperbarui." : "Laporan berhasil dibuat.", "success");
       navigate(`/items/${response.data.id}`);
     } catch (requestError) {
@@ -296,6 +444,27 @@ export function ReportPage() {
             <p>Lengkapi detail secukupnya agar civitas kampus dapat membantu mencocokkan barang.</p>
           </div>
         </header>
+
+        {!id && draftRestored && (
+          <div className={styles.draftBanner} role="status" data-testid="report-draft-banner">
+            <div className={styles.draftBannerCopy}>
+              <strong>Draft laporan sebelumnya dipulihkan</strong>
+              <p>
+                {restoredPhotoReminder
+                  ? `Ketikan form Anda tetap aman tersimpan. Pilih ulang foto (${restoredPhotoReminder}) jika masih ingin melampirkan foto dari perangkat.`
+                  : "Ketikan form Anda tetap aman tersimpan meskipun halaman sempat di-refresh."}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="button button--outline"
+              onClick={discardDraft}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              Kosongkan Draft
+            </button>
+          </div>
+        )}
 
         <form className={styles.reportLayout} onSubmit={submitReport}>
           <div className={styles.reportFields}>

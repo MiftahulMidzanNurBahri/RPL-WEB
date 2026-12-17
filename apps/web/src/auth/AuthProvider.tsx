@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { apiRequest, type ApiUser } from "../api/client";
+import { clearAllReportDrafts } from "../pages/reportDraft";
 import { SessionController, type SessionStatus } from "./session-state";
 
 interface Credentials { email: string; password: string }
@@ -33,7 +34,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading: snapshot.status === "checking",
       signIn: (credentials) => session.authenticate("/api/auth/login", credentials),
       register: (details) => session.authenticate("/api/auth/register", details),
-      signOut: session.signOut,
+      signOut: async () => {
+        clearAllReportDrafts();
+        await session.signOut();
+      },
       changePassword: session.changePassword,
       refreshUser: session.refresh
     }}>
