@@ -404,7 +404,7 @@ export function HomePage() {
               </p>
               <div className={styles.serviceFeatureMeta}>
                 <Clock3 size={16} aria-hidden="true" />
-                <span>Masa aktif laporan: 14 hari (dapat diperpanjang dari Dashboard Saya)</span>
+                <span>Masa aktif laporan: 14 hari (dapat diperpanjang 1x dari Dashboard Saya)</span>
               </div>
             </aside>
 

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ReportRetentionDays,
+  MaxItemRenewals,
+  ItemRenewedAction,
+  hasReachedRenewalLimit,
   reportExpirationDate,
   activeReportWhere
 } from "./item-archiving.js";
@@ -70,5 +73,16 @@ test("[SVC-10] returnedItemCutoff defaults to current time and produces valid pa
   const cutoff = returnedItemCutoff();
   assert.ok(cutoff.getTime() < now.getTime());
   assert.equal(now.getTime() - cutoff.getTime() >= (3 * 24 * 60 * 60 * 1000) - 100, true);
+});
+
+test("[SVC-11] MaxItemRenewals limits each report to exactly 1 renewal", () => {
+  assert.equal(MaxItemRenewals, 1);
+  assert.equal(ItemRenewedAction, "Memperpanjang masa aktif laporan selama 14 hari");
+});
+
+test("[SVC-12] hasReachedRenewalLimit allows 0 previous renewals and blocks >= 1 renewals", () => {
+  assert.equal(hasReachedRenewalLimit(0), false);
+  assert.equal(hasReachedRenewalLimit(1), true);
+  assert.equal(hasReachedRenewalLimit(2), true);
 });
 

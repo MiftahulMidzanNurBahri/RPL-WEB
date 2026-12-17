@@ -103,7 +103,7 @@ Urutan middleware di `apps/api/src/app.ts` berjalan dari atas ke bawah sebelum m
 - **Perlindungan Privasi (`dto.ts` L13-26):**
   - Fungsi `itemDto()` secara default **membuang `additionalInfo` dan `reporterId`** dari respons publik. Nilai `additionalInfo` hanya disertakan (`includePrivate: true`) apabila request berasal dari pemilik laporan itu sendiri (`isMine === true`).
 - **Edit, Hapus & Perpanjang:**
-  - Laporan milik user bisa diubah (`PUT /api/items/:id` selama belum `returned`), dihapus secara *soft delete* (`DELETE /api/items/:id` mengisi `deletedAt`), atau diperpanjang **14 hari** lagi lewat `POST /api/items/:id/renew`.
+  - Laporan milik user bisa diubah (`PUT /api/items/:id` selama belum `returned`), dihapus secara *soft delete* (`DELETE /api/items/:id` mengisi `deletedAt`), atau diperpanjang **maksimal 1 kali (14 hari tambahan)** lewat `POST /api/items/:id/renew` (dilacak lewat `ActivityLog` dan dikunci baris transaksinya memakai `FOR UPDATE` agar laporan lama tidak menumpuk di katalog).
 
 ---
 

@@ -82,7 +82,7 @@ export function DashboardPage() {
     setRenewingId(itemId);
     try {
       await apiRequest(`/api/items/${encodeURIComponent(itemId)}/renew`, { method: "POST" });
-      showToast("Laporan aktif kembali selama 14 hari.", "success");
+      showToast("Laporan aktif kembali selama 14 hari (batas perpanjangan 1x tercapai).", "success");
       setArchivePage(1);
       setRefreshKey((key) => key + 1);
     } catch (requestError) {
@@ -286,7 +286,7 @@ export function DashboardPage() {
             <div className={styles.panelHeading}>
               <div>
                 <h2>Arsip Laporan</h2>
-                <p>Laporan yang masa aktifnya telah berakhir. Data tetap tersimpan dan dapat diaktifkan kembali.</p>
+                <p>Laporan yang masa aktifnya telah berakhir. Setiap laporan hanya dapat diperpanjang maksimal 1 kali agar daftar tetap tertata.</p>
               </div>
             </div>
             {loading ? (
@@ -520,6 +520,7 @@ function PersonalReportRow({
   const dateLabel = date
     ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(date))
     : "belum ditentukan";
+  const renewalLimitReached = (item.renewalCount ?? 0) >= 1;
 
   return (
     <article className={styles.reportRow}>
@@ -535,9 +536,18 @@ function PersonalReportRow({
           · {archived ? "Diarsipkan" : "Aktif hingga"} {dateLabel}
         </small>
         {item.status !== "returned" && (
-          <button className={styles.renewButton} type="button" disabled={renewing} onClick={onRenew}>
-            <RefreshCw size={12} aria-hidden="true" /> {renewing ? "Memperpanjang..." : "Perpanjang laporan"}
-          </button>
+          renewalLimitReached ? (
+            <span
+              className={styles.renewLimitBadge}
+              title="Setiap laporan hanya dapat diperpanjang maksimal 1 kali"
+            >
+              <CheckCircle2 size={12} aria-hidden="true" /> Sudah diperpanjang (maks. 1x)
+            </span>
+          ) : (
+            <button className={styles.renewButton} type="button" disabled={renewing} onClick={onRenew}>
+              <RefreshCw size={12} aria-hidden="true" /> {renewing ? "Memperpanjang..." : "Perpanjang laporan (maks. 1x)"}
+            </button>
+          )
         )}
       </div>
       <StatusBadge status={item.status} />

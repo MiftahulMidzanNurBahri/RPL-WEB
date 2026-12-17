@@ -161,6 +161,7 @@ export interface ApiItem {
   updatedAt: string;
   returnedAt: string | null;
   isMine?: boolean;
+  renewalCount?: number;
   reporter?: { id: string; name: string; avatarInitials: string };
 }
 

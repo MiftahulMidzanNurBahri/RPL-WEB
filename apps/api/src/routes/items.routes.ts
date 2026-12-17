@@ -19,6 +19,9 @@ import {
 import {
   activeReportWhere,
   archiveExpiredReports,
+  countItemRenewals,
+  hasReachedRenewalLimit,
+  ItemRenewedAction,
   reportExpirationDate,
 } from "../services/item-archiving.js";
 import { deleteItemImage, uploadItemImage } from "../lib/storage.js";
@@ -204,7 +207,7 @@ itemsRouter.post(
 
       response
         .status(201)
-        .json({ data: itemDto(item, { isMine: true, includePrivate: true }) });
+        .json({ data: itemDto(item, { isMine: true, includePrivate: true, renewalCount: 0 }) });
     } catch (error) {
       try {
         await removeImage(imagePath ?? null);
@@ -237,8 +240,13 @@ itemsRouter.get("/:id", optionalAuth, async (request, response) => {
       "ITEM_NOT_FOUND",
       "Laporan barang tidak ditemukan.",
     );
+  const renewalCount = isMine ? await countItemRenewals(item.id) : undefined;
   response.json({
-    data: itemDto(item, { isMine, includePrivate: isMine }),
+    data: itemDto(item, {
+      isMine,
+      includePrivate: isMine,
+      ...(renewalCount === undefined ? {} : { renewalCount }),
+    }),
   });
 });
 
@@ -350,8 +358,9 @@ itemsRouter.put(
       }
     }
 
+    const renewalCount = await countItemRenewals(item.id);
     response.json({
-      data: itemDto(item, { isMine: true, includePrivate: true }),
+      data: itemDto(item, { isMine: true, includePrivate: true, renewalCount }),
     });
   },
 );
@@ -360,48 +369,60 @@ itemsRouter.post("/:id/renew", requireAuth, async (request, response) => {
   const currentUser = authenticatedUser(request);
   const itemId = itemIdFrom(request);
   const now = new Date();
-  const result = await prisma.$transaction(async (transaction) => {
-    const renewed = await transaction.item.updateMany({
-      where: {
-        id: itemId,
-        reporterId: currentUser.id,
-        status: { in: ["lost", "found"] },
-        deletedAt: null,
-      },
-      data: { archivedAt: null, expiresAt: reportExpirationDate(now) },
+  const { item, renewalCount } = await prisma.$transaction(async (transaction) => {
+    await transaction.$executeRaw`
+      SELECT "id"
+      FROM "Item"
+      WHERE "id" = ${itemId}
+        AND "reporterId" = ${currentUser.id}
+        AND "deletedAt" IS NULL
+      FOR UPDATE
+    `;
+
+    const existing = await transaction.item.findFirst({
+      where: { id: itemId, reporterId: currentUser.id, deletedAt: null },
+      select: { id: true, status: true },
     });
-    if (renewed.count === 0) {
-      const existing = await transaction.item.findFirst({
-        where: { id: itemId, reporterId: currentUser.id, deletedAt: null },
-        select: { id: true },
-      });
-      if (!existing)
-        throw new ApiError(
-          404,
-          "ITEM_NOT_FOUND",
-          "Laporan barang tidak ditemukan.",
-        );
+    if (!existing) {
+      throw new ApiError(
+        404,
+        "ITEM_NOT_FOUND",
+        "Laporan barang tidak ditemukan.",
+      );
+    }
+    if (!["lost", "found"].includes(existing.status)) {
       throw new ApiError(
         409,
         "ITEM_NOT_RENEWABLE",
         "Laporan yang sudah dikembalikan tidak dapat diperpanjang.",
       );
     }
-    const item = await transaction.item.findUniqueOrThrow({
+
+    const previousRenewals = await countItemRenewals(itemId, transaction);
+    if (hasReachedRenewalLimit(previousRenewals)) {
+      throw new ApiError(
+        409,
+        "ITEM_RENEWAL_LIMIT_REACHED",
+        "Laporan ini sudah diperpanjang 1 kali. Setiap laporan maksimal dapat diperpanjang 1 kali agar daftar laporan tetap tertata.",
+      );
+    }
+
+    const updated = await transaction.item.update({
       where: { id: itemId },
+      data: { archivedAt: null, expiresAt: reportExpirationDate(now) },
       include: { reporter: { select: reporterSelect } },
     });
     await transaction.activityLog.create({
       data: {
         userId: currentUser.id,
         itemId,
-        action: "Memperpanjang masa aktif laporan selama 14 hari",
+        action: ItemRenewedAction,
       },
     });
-    return item;
+    return { item: updated, renewalCount: previousRenewals + 1 };
   });
   response.json({
-    data: itemDto(result, { isMine: true, includePrivate: true }),
+    data: itemDto(item, { isMine: true, includePrivate: true, renewalCount }),
   });
 });
 
@@ -526,7 +547,8 @@ itemsRouter.post("/:id/return", requireAuth, async (request, response) => {
     });
     return item;
   });
+  const renewalCount = await countItemRenewals(updatedItem.id);
   response.json({
-    data: itemDto(updatedItem, { isMine: true, includePrivate: true }),
+    data: itemDto(updatedItem, { isMine: true, includePrivate: true, renewalCount }),
   });
 });

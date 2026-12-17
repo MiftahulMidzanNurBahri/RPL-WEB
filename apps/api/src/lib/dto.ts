@@ -12,7 +12,7 @@ export function userDto(user: User, options?: { emailVerified?: boolean }) {
 
 export function itemDto(
   item: Item & { reporter?: PublicReporter },
-  options: { isMine?: boolean; includePrivate?: boolean } = {}
+  options: { isMine?: boolean; includePrivate?: boolean; renewalCount?: number } = {}
 ) {
   const { additionalInfo, imagePath, reporterId: _reporterId, ...publicFields } = item;
 
@@ -21,7 +21,8 @@ export function itemDto(
     imageUrl: getItemImagePublicUrl(imagePath),
     ...(options.includePrivate ? { additionalInfo } : {}),
     ...(item.reporter ? { reporter: item.reporter } : {}),
-    ...(options.isMine === undefined ? {} : { isMine: options.isMine })
+    ...(options.isMine === undefined ? {} : { isMine: options.isMine }),
+    ...(options.renewalCount === undefined ? {} : { renewalCount: options.renewalCount })
   };
 }
 

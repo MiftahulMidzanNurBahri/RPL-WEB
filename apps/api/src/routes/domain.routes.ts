@@ -10,7 +10,7 @@ import { profileFields } from "../lib/schemas.js";
 import { parseInput, paginationSchema } from "../lib/validation.js";
 import { inquiryCreateSchema, inquiryReplySchema, inquiryUpdateSchema } from "../lib/schemas.js";
 import { scoreMatch } from "../services/matching.js";
-import { activeReportWhere, archiveExpiredReports } from "../services/item-archiving.js";
+import { activeReportWhere, archiveExpiredReports, loadItemRenewalCounts } from "../services/item-archiving.js";
 
 export const domainRouter = Router();
 
@@ -112,8 +112,15 @@ domainRouter.get("/dashboard/me/archived", requireAuth, async (request, response
     }),
     prisma.item.count({ where })
   ]);
+  const renewalCounts = await loadItemRenewalCounts(items.map((item) => item.id));
   response.json({
-    data: items.map((item) => itemDto(item, { isMine: true, includePrivate: true })),
+    data: items.map((item) =>
+      itemDto(item, {
+        isMine: true,
+        includePrivate: true,
+        renewalCount: renewalCounts.get(item.id) ?? 0
+      })
+    ),
     pagination: paginationDto(query.page, query.pageSize, total)
   });
 });
@@ -140,6 +147,7 @@ domainRouter.get("/dashboard/me", requireAuth, async (request, response) => {
       take: 10
     })
   ]);
+  const renewalCounts = await loadItemRenewalCounts(recentItems.map((item) => item.id));
   response.json({
     data: {
       lost,
@@ -147,7 +155,13 @@ domainRouter.get("/dashboard/me", requireAuth, async (request, response) => {
       returned,
       matchCount: matches.length,
       pendingInquiries,
-      recentItems: recentItems.map((item) => itemDto(item, { isMine: true, includePrivate: true }))
+      recentItems: recentItems.map((item) =>
+        itemDto(item, {
+          isMine: true,
+          includePrivate: true,
+          renewalCount: renewalCounts.get(item.id) ?? 0
+        })
+      )
     }
   });
 });
