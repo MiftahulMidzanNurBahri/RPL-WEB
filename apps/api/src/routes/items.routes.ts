@@ -1,9 +1,11 @@
 import { fileTypeFromBuffer } from "file-type";
 import { Request, Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import multer from "multer";
 import { prisma } from "../lib/prisma.js";
 import { ApiError } from "../lib/errors.js";
 import { itemDto, paginationDto } from "../lib/dto.js";
+import { sanitizeImageBuffer } from "../lib/image-sanitizer.js";
 import {
   itemCreateSchema,
   itemQuerySchema,
@@ -26,6 +28,22 @@ import {
 } from "../services/item-archiving.js";
 import { deleteItemImage, uploadItemImage } from "../lib/storage.js";
 export const itemsRouter = Router();
+
+const MaxActiveReportsPerUser = 15;
+const reportWriteLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 12,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
+  message: {
+    error: {
+      code: "RATE_LIMITED",
+      message: "Terlalu banyak pembuatan atau pembaruan laporan dalam 1 jam. Coba lagi nanti.",
+      fields: {},
+    },
+  },
+});
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -60,8 +78,17 @@ async function saveImage(
     );
   }
 
+  const sanitized = sanitizeImageBuffer(file.buffer, detected.mime);
+  if (!sanitized) {
+    throw new ApiError(
+      400,
+      "INVALID_IMAGE",
+      "File gambar rusak, berdimensi tidak wajar, atau mengandung struktur tidak valid.",
+    );
+  }
+
   try {
-    return await uploadItemImage(file.buffer, detected.mime, detected.ext);
+    return await uploadItemImage(sanitized, detected.mime, detected.ext);
   } catch (error) {
     console.error("Image upload failed:", error);
     throw new ApiError(
@@ -145,6 +172,7 @@ itemsRouter.get("/", async (request, response) => {
 itemsRouter.post(
   "/",
   requireAuth,
+  reportWriteLimiter,
   upload.single("image"),
   async (request, response) => {
     const input = parseInput(itemCreateSchema, request.body);
@@ -158,6 +186,15 @@ itemsRouter.post(
       );
     }
 
+    if (input.reportType === "lost" && !request.file && !input.additionalInfo?.trim()) {
+      throw new ApiError(
+        400,
+        "PROOF_REQUIRED",
+        "Karena tidak ada foto barang, isi minimal satu bukti kepemilikan pribadi pada kolom ciri verifikasi.",
+        { additionalInfo: ["Bukti kepemilikan wajib diisi saat melapor tanpa foto."] },
+      );
+    }
+
     if (input.reportType === "found" && input.meetUpTime) {
       if (input.meetUpTime < "09:00" || input.meetUpTime > "19:00") {
         throw new ApiError(
@@ -166,6 +203,17 @@ itemsRouter.post(
           operatingHoursMessage,
         );
       }
+    }
+
+    const activeCount = await prisma.item.count({
+      where: { reporterId: currentUser.id, ...activeReportWhere() },
+    });
+    if (activeCount >= MaxActiveReportsPerUser) {
+      throw new ApiError(
+        409,
+        "ACTIVE_REPORT_QUOTA_EXCEEDED",
+        `Batas maksimal ${MaxActiveReportsPerUser} laporan aktif per akun telah tercapai. Selesaikan atau hapus laporan lama terlebih dahulu.`,
+      );
     }
 
     const imagePath = await saveImage(request.file);
@@ -253,6 +301,7 @@ itemsRouter.get("/:id", optionalAuth, async (request, response) => {
 itemsRouter.put(
   "/:id",
   requireAuth,
+  reportWriteLimiter,
   upload.single("image"),
   async (request, response) => {
     const input = parseInput(itemCreateSchema, request.body);
@@ -287,6 +336,20 @@ itemsRouter.put(
         400,
         "IMAGE_REQUIRED",
         "Foto barang temuan wajib diunggah.",
+      );
+    }
+
+    if (
+      input.reportType === "lost" &&
+      !request.file &&
+      !existingItem.imagePath &&
+      !input.additionalInfo?.trim()
+    ) {
+      throw new ApiError(
+        400,
+        "PROOF_REQUIRED",
+        "Karena tidak ada foto barang, isi minimal satu bukti kepemilikan pribadi pada kolom ciri verifikasi.",
+        { additionalInfo: ["Bukti kepemilikan wajib diisi saat melapor tanpa foto."] },
       );
     }
 
